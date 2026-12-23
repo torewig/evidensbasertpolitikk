@@ -37,7 +37,7 @@ jobs:
       - name: Build and test
         run: |
           Rscript build.R
-          cd tests && Rscript test-build.R
+          cd tests && Rscript test-build.R && Rscript test-index.R
       - name: Save the database when there are new proposals
         if: github.event_name != 'push'
         run: |

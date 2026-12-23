@@ -12,6 +12,7 @@ site_dir <- Sys.getenv("SITE_DIR", file.path(here, "site"))
 ratings_dir <- Sys.getenv("RATINGS_DIR", file.path(here, "ratings"))
 # Only proposals submitted from this date are rated
 rated_from <- Sys.getenv("RATED_FROM", "2026-01-01")
+source(file.path(here, "index.R"), encoding = "UTF-8")
 
 months <- c("januar", "februar", "mars", "april", "mai", "juni", "juli",
             "august", "september", "oktober", "november", "desember")
@@ -144,7 +145,21 @@ write_records(sources, "sources.json")
 # Files written by earlier versions of this script
 invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", full.names = TRUE)))
 
+# Evidence index
 last_run <- tables$runs |> slice_max(finished, n = 1, with_ties = FALSE)
+index_measures <- proposals |>
+  transmute(id, date, committee, parties = map(proposers, \(x) unique(map_chr(x, "party"))),
+            measure = map(measures, \(m) tibble(status = map_chr(m, "status"),
+                                                direction = map_chr(m, "direction", .default = NA),
+                                                assessment = map_chr(m, "assessment", .default = NA)))) |>
+  tidyr::unnest(measure) |>
+  left_join(best_level |> rename(level = best), by = "assessment")
+index <- evidence_index(index_measures, substr(last_run$finished, 1, 10), rated_from)
+writeLines(toJSON(index, auto_unbox = TRUE, na = "null", digits = 4), file.path(site_dir, "data", "index.json"))
+# The weekly rating run sets this; ordinary builds leave the history alone
+if (Sys.getenv("RECORD_INDEX") == "1") {
+  message(record_index(index, file.path(ratings_dir, "index-history.csv")), " weeks added to the index history")
+}
 meta <- list(collected = last_run$finished, failed_texts = last_run$failed_texts,
              people_seen = max(tables$people$last_seen), rated_from = rated_from)
 writeLines(toJSON(meta, auto_unbox = TRUE), file.path(site_dir, "data", "meta.json"))

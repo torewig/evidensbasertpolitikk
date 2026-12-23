@@ -114,6 +114,19 @@ section .tags+p{margin-top:12px}
 .actions{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
 .button{background:var(--ink);color:var(--bg);font-weight:650;padding:11px 18px;border-radius:6px;text-decoration:none}
 .src .ref{display:block}.src .ref a{display:inline;padding:0;overflow-wrap:anywhere}
+.figure{font-size:clamp(64px,11vw,128px);line-height:.95;font-weight:800;letter-spacing:-.04em;margin:0}
+.figure small{font-size:.28em;font-weight:650;letter-spacing:0;margin-left:.3em}
+.trend{max-width:900px}.trend svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.trend text{font-size:14px;fill:var(--soft)}.trend .grid{stroke:var(--rule)}.trend .band{fill:var(--red);opacity:.16}
+.trend .line{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.trend .mark{fill:var(--red);stroke:var(--bg);stroke-width:2}.trend .cross{stroke:var(--ink)}
+.trend output{display:block;min-height:3em;font-size:15px}
+.ranges{list-style:none;margin:0;padding:0;max-width:760px}
+.ranges li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.2em;gap:4px 14px;align-items:center;border-top:1px solid var(--rule);padding:9px 0}
+.ranges .plot{position:relative;height:14px;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+.ranges .plot i{position:absolute;top:5px;height:4px;background:var(--c,var(--red));opacity:.45}.ranges .plot b{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c,var(--red))}
+.ranges .n{text-align:right;font-variant-numeric:tabular-nums}.ranges .soft{grid-column:1/-1;font-size:14px}
+@media(max-width:600px){nav{gap:6px 15px;flex-wrap:wrap}.ranges li{grid-template-columns:minmax(0,1fr) auto}.ranges .plot{grid-column:1/-1;grid-row:2}}
 .fieldgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:34px 40px}
 .fieldgrid h3{margin-bottom:2px}.fieldgrid .bars a,.fieldgrid .bars .row{grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em;min-height:30px;font-size:15px}
 .fieldgrid .track{height:10px}.fieldgrid .bars span:first-child{hyphens:manual}
