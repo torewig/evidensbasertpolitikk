@@ -129,9 +129,11 @@ function home() {
   const parties = LEFT_TO_RIGHT.map(id => ({ id, t: tally(proposals.filter(p => p.proposers.some(x => x.party === id))) }));
   const bar = ({ id, t }) => ({ label: partyName(id), n: t.rated < MIN_RATED ? 0 : t.share, text: t.rated < MIN_RATED ? shortScore(t) : `${t.share} % (${shortScore(t)})`, href: `#party-${id}`, style: colour(id) });
   main.innerHTML = `<div class="top"><div class="wrap hero"><div>
-      <h1>Evidensindeksen er ${Math.round(index.headline[0].index)} av 100</h1>
-      <p>Indeksen viser hvor sterk støtte stortingspolitikernes forslag har i forskning. ${num(t.n.Supports)} av ${num(t.rated)} vurderte tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a></p>
-      <p>Nettstedet vurderer tiltakene stortingspolitikerne foreslår: Finnes det forskning som tyder på at de virker etter hensikten?</p>
+      <h1>Hvor evidensbasert er norsk politikk?</h1>
+      <p>Denne nettsiden evaluerer hvor evidensbaserte forslag fra stortingsrepresentanter og regjering er, brutt ned på fagområder og partier.</p>
+      <p class="small soft">Regjeringens forslag er ikke med ennå.</p>
+      <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
+      <p>Indeksen viser hvor sterk støtte forslagene har i forskning. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a></p>
       <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak fra 2026 gjennomgått. ` : `Alle ${num(t.all)} tiltak fra 2026 er gjennomgått. `}En KI-modell har gjort vurderingene, og ingen mennesker har kontrollert dem.</p>
       <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap, med Claude.</p>
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a></p></div>

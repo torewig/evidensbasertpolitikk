@@ -21,7 +21,7 @@ h3{font-size:19px;font-weight:600;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
 .soft{color:var(--soft)}.small{font-size:16px}
 .top{padding-block:clamp(24px,3vw,38px) 0}
-.top .soft{color:var(--ink)}
+
 section.wrap{padding-block:clamp(28px,4vw,52px)}
 section+section.wrap{border-top:1px solid var(--rule)}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:32px;align-items:center}
