@@ -36,7 +36,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 | `web/` | side, stil og skript, kopieres til `site/` |
 | `ratings/ai-ratings.csv` | ett svar per tiltak: vurdert eller ikke, mål, vurdering, overførbarhet |
 | `ratings/ai-assessments.csv` | retning, styrke, begrunnelse og kilder for hver vurdering |
-| `ratings/sources.csv` | kildene, med nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
+| `ratings/sources.csv` | kildene med full referanse, fagfelt (`field`), hvor de er kontrollert (`verified_in`) og nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
 | `site/` | det ferdige nettstedet, lages av `build.R` |
 
 `STORTING_DATA`, `SITE_DIR`, `RATINGS_DIR` og `RATED_FROM` overstyrer standardvalgene.
@@ -46,6 +46,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 - Claude, en KI-modell, har vurdert alle 1212 tiltak fra 2026 ut fra sammendrag av studier. Ingen mennesker har kontrollert dem.
 - Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
+- Alle 246 referanser ble kontrollert mot Crossref og OpenAlex 23.12.2026. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
 - Prosent vises fra 10 vurderbare tiltak (`MIN_RATED` i `web/app.js`).
 
 ## Kjente begrensninger

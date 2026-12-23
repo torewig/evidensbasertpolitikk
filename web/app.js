@@ -132,13 +132,18 @@ function home() {
       <h1>${num(t.n.Supports)} av ${num(t.rated)} vurderte tiltak har støtte i forskning</h1>
       <p>Nettstedet vurderer tiltakene stortingspolitikerne foreslår: Finnes det forskning som tyder på at de virker etter hensikten?</p>
       <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak fra 2026 gjennomgått. ` : `Alle ${num(t.all)} tiltak fra 2026 er gjennomgått. `}En KI-modell har gjort vurderingene, og ingen mennesker har kontrollert dem.</p>
+      <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap, med Claude.</p>
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a></p></div>
       <div>${seatMap()}</div></div></div>
     <section class="wrap"><div class="two"><div><h2>Hva forskningen sier om tiltakene</h2>${spread(t)}
       <p class="small">${num(t.unratable)} tiltak kan ikke vurderes, fordi de ikke har en virkning som kan testes.${t.waiting ? ` ${num(t.waiting)} tiltak venter.` : ""} <a href="#method">Slik vurderes tiltakene</a></p></div>
       <div><h2>Andel tiltak med støtte, etter parti</h2>${bars(parties.map(bar), 100)}<p class="small soft">Bruk ikke tallene til å rangere partier. For lite forskning trekker scoren ned, og kan skyldes at søkene ikke fant studien. Et tiltak fra flere partier teller hos alle. Partier med færre enn ${MIN_RATED} vurderbare tiltak får ingen prosent.${t.waiting ? " Tallene kan endre seg når flere saksområder er gjennomgått." : ""}</p></div></div></section>
     <section class="wrap"><h2>Nyeste forslag</h2><ul class="list">${proposals.slice(0, 6).map(proposalItem).join("")}</ul>
-      <p style="margin-top:12px"><a href="#proposals">Alle ${num(proposals.length)} forslag</a></p></section>`;
+      <p style="margin-top:12px"><a href="#proposals">Alle ${num(proposals.length)} forslag</a></p></section>
+    <section class="wrap" id="about-site"><h2>Hvem står bak</h2>
+      <p>Tore Wig er professor ved Institutt for statsvitenskap ved Universitetet i Oslo. Forskningen handler om demokratisering, væpnet konflikt og politikk i diktaturer, med vekt på kvantitative metoder og årsaksanalyse. Wig fikk Fridtjof Nansens pris for yngre forskere i 2024 og er medforfatter av bøkene «One Road to Riches?» og «The Deep Roots of Modern Democracy». <a href="https://www.sv.uio.no/isv/personer/vit/torewig/">Les mer hos universitetet</a></p>
+      <p>Claude, en KI-modell fra Anthropic, har bygget nettstedet, funnet studiene og skrevet vurderingene.</p></section>`;
+  if (location.hash === "#about") setTimeout(() => document.getElementById("about-site").scrollIntoView());
   const desk = document.getElementById("desk"), svg = main.querySelector("svg");
   const rest = `<b>${num(reps.length)} plasser</b>Pek på en for å se navnet`;
   desk.innerHTML = rest;
@@ -251,7 +256,8 @@ function party(id) {
 }
 
 const tag = m => `<span class="tag" data-d="${esc(m.direction)}">${DIRECTIONS[m.direction]}</span>`;
-const source = doi => { const s = sources[doi]; return `<li><a href="https://doi.org/${encodeURI(doi)}">${esc(s.authors || s.journal)} (${esc(s.year)})</a> ${esc(s.title)}<span class="lvl" data-l="${s.level}">${s.level ? `Nivå ${s.level}: ` : ""}${esc(s.design)}</span></li>`; };
+const doiLink = doi => `<a href="https://doi.org/${encodeURI(doi)}">https://doi.org/${esc(doi)}</a>`;
+const source = doi => { const s = sources[doi]; return `<li><span class="ref">${esc(s.authors_full)} (${esc(s.year)}). ${esc(s.title)}${/[?!]$/.test(s.title) ? "" : "."} <i>${esc(s.journal)}</i>${s.locator ? `, ${esc(s.locator)}` : ""}. ${doiLink(doi)}</span>${s.correction ? `<span class="soft">Det er publisert en rettelse: ${doiLink(s.correction)}</span>` : ""}<span class="lvl" data-l="${s.level}">${s.level ? `Nivå ${s.level}: ` : ""}${esc(s.design)}</span></li>`; };
 const bestLevel = a => Math.min(...a.dois.map(d => sources[d].level || 9));
 const isRandomised = m => m.direction && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === 1;
 function verdict(m) {
@@ -262,7 +268,8 @@ function verdict(m) {
   return `<div class="panel verdict">${tag(m)}<p><strong>Mål:</strong> ${esc(m.aim)}</p><p>${esc(a.basis)}</p>
     ${a.strength ? `<p class="small"><strong>Beste design: nivå ${bestLevel(a)} av 4, ${LEVELS[bestLevel(a)][0].toLowerCase()}.</strong> Kunnskapsgrunnlag: ${STRENGTH[a.strength]}. Overførbarhet til tiltaket: ${TRANSFER[m.transferability]}.</p>` : ""}
     ${a.dois.length ? `<p class="small srch"><strong>${a.note === "weak" || a.note === "unclear" ? "Studier som ikke er sterke nok alene" : m.direction === "Too little evidence" ? "Beslektede studier" : "Studier vurderingen bygger på"}</strong></p><ul class="src">${a.dois.map(source).join("")}</ul>` : ""}
-    ${a.before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.before]}»${a.before === a.direction ? " med sterkere grunnlag" : ""} da <a href="#method">evidenshierarkiet</a> ble tatt i bruk.</p>` : ""}</div>`;
+    ${a.before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.before]}»${a.before === a.direction ? " med sterkere grunnlag" : ""} da <a href="#method">evidenshierarkiet</a> ble tatt i bruk.</p>` : ""}
+    ${a.check === "direction" ? `<p class="small soft">Endret fra «For lite forskning» etter <a href="#method">kontrollen av referansene</a>.</p>` : ""}</div>`;
 }
 
 function proposal(id) {
@@ -286,6 +293,39 @@ function proposal(id) {
       box.innerHTML = `<div class="reason">${esc(reasoning[id] || "Fant ingen begrunnelse i dokumentet.")}</div>`;
     } catch { e.target.disabled = false; e.target.textContent = "Fikk ikke lastet teksten. Prøv igjen"; }
   });
+}
+
+// Every study cited for the ratable measures in these proposals, counted once
+const studiesOf = list => [...new Set(measuresOf(list).filter(isRated).flatMap(m => assessments[m.assessment].dois))].map(d => sources[d]);
+function fieldRows(studies) {
+  const n = {};
+  for (const s of studies) n[s.field] = (n[s.field] || 0) + 1;
+  return Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "nb")).map(([label, n]) => ({ label, n }));
+}
+function fieldCard(title, list) {
+  const rated = measuresOf(list).filter(isRated), studies = studiesOf(list);
+  if (!rated.length) return "";
+  const backed = rated.filter(m => assessments[m.assessment].dois.length).length;
+  return `<div><h3>${title}</h3><p class="small soft">${plural(studies.length, "studie", "studier")}. ${backed} av ${plural(rated.length, "vurderbart tiltak", "vurderbare tiltak")} har minst én.</p>${studies.length ? bars(fieldRows(studies)) : ""}</div>`;
+}
+function fields() {
+  const all = studiesOf(proposals), rows = fieldRows(all), rated = measuresOf(proposals).filter(isRated);
+  const without = rated.filter(m => !assessments[m.assessment].dois.length).length;
+  const committees = [...new Set(proposals.map(p => p.committee).filter(Boolean))]
+    .map(c => ({ c, list: proposals.filter(p => p.committee === c) })).sort((a, b) => studiesOf(b.list).length - studiesOf(a.list).length);
+  const strong = rows.map(r => { const s = all.filter(x => x.field === r.label), k = s.filter(x => x.level === 1 || x.level === 2).length;
+    return { label: r.label, n: 100 * k / s.length, text: `${k} av ${s.length}` }; });
+  const two = rows.slice(0, 2);
+  main.innerHTML = `<div class="top"><div class="wrap"><h1>${Math.round(100 * (two[0].n + two[1].n) / all.length)} % av studiene kommer fra ${two[0].label.toLowerCase()} eller ${two[1].label.toLowerCase()}</h1>
+      <p>Her ser du hvilke fag forskningen bak vurderingene kommer fra. Tallene gjelder ${num(all.length)} studier og tiltak foreslått i 2026.</p></div></div>
+    <section class="wrap"><div class="two"><div><h2>Studier etter fagfelt</h2>${bars(rows)}</div>
+      <div><h2>Slik leser du tallene</h2>
+        <p>Hver studie har ett hovedfelt, satt av KI-modellen ut fra tidsskrift og tema. Mange studier kunne stått i flere. En økonomisk studie av skolen står for eksempel under økonomi.</p>
+        <p>Tallene viser forskningen søkene fant, ikke all forskning som finnes. ${num(without)} av ${num(rated.length)} vurderbare tiltak har ingen studie i det hele tatt. Studier som bare er beslektet med tiltaket, er også med.</p>
+        <p>En studie telles én gang i hver gruppe, men kan stå i flere grupper. Når en gruppe har få studier, kan én studie endre bildet mye.</p></div></div></section>
+    <section class="wrap"><h2>Etter saksområde</h2><p>Saksområdet er komiteen som fikk forslaget.</p><div class="fieldgrid">${committees.map(x => fieldCard(esc(x.c), x.list)).join("")}</div></section>
+    <section class="wrap"><h2>Etter parti</h2><p>Forskjellene mellom partiene følger mest av hvilke saker de fremmer forslag om, og hvor mange forslag de har.</p><div class="fieldgrid">${LEFT_TO_RIGHT.map(id => fieldCard(`${dot(id)}<a href="#party-${id}">${esc(partyName(id))}</a>`, ofParty(id))).join("")}</div></section>
+    <section class="wrap"><h2>Randomiserte studier og kvasieksperimenter i hvert felt</h2><p>Antall studier på nivå 1 eller 2 i <a href="#method">evidenshierarkiet</a>.</p><div style="max-width:760px">${bars(strong, 100)}</div></section>`;
 }
 
 function method() {
@@ -327,6 +367,13 @@ function method() {
       <p>Reglene ble skrevet før studiene ble plassert. De endret svaret for ${plural(changed.length, "tiltak")}: ${num(lost.length)} gikk til For lite forskning og ${num(changed.length - lost.length)} fra Støtter til Blandet. Ingen fikk et mer positivt svar.</p>
       <p>Mange tiltak, som skatter, store reformer og vern av natur, kan sjelden prøves med loddtrekning. At randomiserte studier mangler, betyr derfor ikke at tiltaket er dårlig. Av de ${num(t.n["Too little evidence"])} tiltakene med for lite forskning har ${num(lost.length)} studier av selve spørsmålet, men med for svakt eller uklart design.</p>
       <p>Nivået er satt av en KI-modell ut fra sammendragene, og fra artikkelen selv for noen få studier. Det sier ikke hvor godt hver studie er gjennomført.</p></section>
+    <section class="wrap" id="references"><h2>Alle referansene er slått opp på nytt</h2>
+      <p>I en egen kontroll ble hver av de ${num(used.length)} referansene sjekket mot bibliografiske registre, og sammendraget ble lest på nytt mot det vurderingen sier om studien. KI-modellen gjorde også denne kontrollen.</p>
+      <dl><dt>Finnes studien?</dt><dd>Ja, for alle. ${num(used.filter(s => s.verified_in !== "OpenAlex").length)} står i både Crossref og OpenAlex, ${num(used.filter(s => s.verified_in === "OpenAlex").length)} bare i OpenAlex.</dd>
+      <dt>Stemmer opplysningene?</dt><dd>${num(used.filter(s => s.check === "corrected").length)} referanser ble rettet, for eksempel med riktig år, undertittel, utgiver eller design. Ingen ble fjernet.</dd>
+      <dt>Handler den om det vi sier?</dt><dd>${num(Object.values(assessments).filter(a => a.check).length)} begrunnelser ble rettet. To av dem fikk nytt svar, fra For lite forskning til Blandet, fordi kontrollen fant resultater som manglet første gang.</dd>
+      <dt>Er studien rettet?</dt><dd>${num(used.filter(s => s.correction).length)} studier har en publisert rettelse. Den er lenket under referansen. Vi fant ut hva to av dem gjelder, og de endrer ikke resultatene. Ingen studier var markert som trukket tilbake.</dd></dl>
+      <p style="margin-top:20px">Lenkene bruker DOI-adressen som registrene oppgir. Vi har ikke åpnet hver enkelt. For én studie, Milligan-Saville mfl. (2017), er resultatet hentet fra en nyhetsartikkel om studien, ikke fra studien selv.</p></section>
     <section class="wrap"><h2>Scoren er andelen tiltak med støtte</h2>
       <p>Scoren er antall tiltak der forskningen støtter, delt på alle tiltak som kan vurderes. Blandede funn og for lite forskning teller altså ikke som støtte. Studienes styrke påvirker ikke scoren, men vises på hvert tiltak.</p>
       <p>En politiker får score fra egne forslag. Partiets score bygger på alle forslag fra partiets representanter. Prosent vises først ved ${MIN_RATED} vurderbare tiltak, en foreløpig grense. Forslag med flere forslagsstillere teller likt for alle.</p></section>
@@ -348,10 +395,10 @@ function route(focus) {
   const hash = decodeURIComponent(location.hash.slice(1)), cut = hash.indexOf("-");
   const [view, id] = cut < 0 ? [hash, ""] : [hash.slice(0, cut), hash.slice(cut + 1)];
   if (view === "main") return;
-  ({ "": home, home, politicians, proposals: proposalList, method, person, party, proposal }[view] || missing)(id);
+  ({ "": home, home, about: home, politicians, fields, proposals: proposalList, method, person, party, proposal }[view] || missing)(id);
   const section = { person: "politicians", party: "politicians", proposal: "proposals" }[view] || view;
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  if (focus) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  if (focus && view !== "about") { scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
 
 addEventListener("hashchange", () => route(true));

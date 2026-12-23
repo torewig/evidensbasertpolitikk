@@ -86,6 +86,7 @@ stopifnot(
   !anyNA(assessments$dois[assessments$direction != "Too little evidence"]),
   all(cited %in% sources$doi),
   all(sources$level %in% 0:4),
+  !anyNA(sources[c("authors_full", "year", "title", "journal", "field", "verified_in")]),
   # Descriptive or unclear studies alone cannot carry a direction
   assessments |> filter(direction != "Too little evidence") |>
     left_join(best_level, by = "assessment") |> pull(best) |> (\(b) !anyNA(b) && all(b <= 3))()
@@ -138,7 +139,7 @@ write_records(tables$proposal_text |> semi_join(cases, by = "publication_id") |>
                 transmute(id = publication_id, text = reasoning), "reasoning.json")
 write_records(assessments |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
                 select(id = assessment, direction, strength, basis, dois, before = direction_before,
-                       note = hierarchy_note), "assessments.json")
+                       note = hierarchy_note, check = check_note), "assessments.json")
 write_records(sources, "sources.json")
 # Files written by earlier versions of this script
 invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", full.names = TRUE)))

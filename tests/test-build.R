@@ -40,4 +40,9 @@ test_that("a direction rests on at least one study with a comparison", {
     expect_true(any(level[unlist(a$dois)] %in% 1:3), info = a$id)
   }
 })
+test_that("every cited study has a full reference and one field", {
+  for (s in read("sources.json")) for (k in c("authors_full", "year", "title", "journal", "field", "verified_in")) {
+    expect_true(is.character(s[[k]]) && nzchar(s[[k]]), info = paste(s$doi, k))
+  }
+})
 DBI::dbDisconnect(con)

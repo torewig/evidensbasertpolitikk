@@ -1,4 +1,4 @@
-publication_id,measure_no,outcome,reason_not_ratable,aim,assessment,transferability
+﻿publication_id,measure_no,outcome,reason_not_ratable,aim,assessment,transferability
 dok8-202526-200s,1,assessed,,bedre helse for turnusarbeidere,turnus,
 dok8-202526-285s,1,not ratable,process,,,
 dok8-202526-285s,2,not ratable,process,,,
@@ -20,7 +20,7 @@ dok8-202627-083s,9,not ratable,process,,,
 dok8-202627-083s,10,not ratable,process,,,
 dok8-202627-083s,11,not ratable,process,,,
 dok8-202627-083s,12,assessed,,hjelp som når barna,natural,Weak
-dok8-202526-125s,1,assessed,,lavere sykefravær,hmsleder,
+dok8-202526-125s,1,assessed,,lavere sykefravær,hmsleder,Weak
 dok8-202526-125s,2,assessed,,lavere sykefravær,bht,Partial
 dok8-202526-125s,3,not ratable,process,,,
 dok8-202526-125s,4,assessed,,lavere sykefravær,navoppf,Direct
@@ -295,7 +295,7 @@ dok8-202526-250s,3,assessed,,bedre kvalitet i barnevernet,bvkommers,Partial
 dok8-202526-250s,4,assessed,,nok plasser når det haster,bvkapasitet,
 dok8-202526-250s,5,not ratable,process,,,
 dok8-202526-250s,6,not ratable,process,,,
-dok8-202526-181s,1,assessed,,færre barn som ser porno,pornoalder,
+dok8-202526-181s,1,assessed,,færre barn som ser porno,pornoalder,Partial
 dok8-202526-164s,1,not ratable,no instrument,,,
 dok8-202526-164s,2,not ratable,normative,,,
 dok8-202526-164s,3,not ratable,process,,,
