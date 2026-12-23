@@ -10,8 +10,8 @@ here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value =
 data_dir <- Sys.getenv("STORTING_DATA", file.path(here, "collector", "data"))
 site_dir <- Sys.getenv("SITE_DIR", file.path(here, "site"))
 ratings_dir <- Sys.getenv("RATINGS_DIR", file.path(here, "ratings"))
-# Only proposals submitted from this date are rated
-rated_from <- Sys.getenv("RATED_FROM", "2026-01-01")
+# The parliamentary term began in October 2025; only proposals from then on are rated
+rated_from <- Sys.getenv("RATED_FROM", "2025-10-01")
 source(file.path(here, "index.R"), encoding = "UTF-8")
 
 months <- c("januar", "februar", "mars", "april", "mai", "juni", "juli",
@@ -42,7 +42,7 @@ read_ratings <- function(name, sep) {
 }
 
 con <- dbConnect(RSQLite::SQLite(), file.path(data_dir, "storting.sqlite"))
-tables <- c("people", "proposals", "proposers", "topics", "proposal_text", "measures", "runs") |>
+tables <- c("people", "proposals", "proposers", "topics", "proposal_text", "measures", "runs", "bills", "ministers") |>
   set_names() |>
   map(\(t) as_tibble(dbReadTable(con, t)))
 dbDisconnect(con)
@@ -62,7 +62,17 @@ proposers <- tables$proposers |>
   inner_join(cases |> select(proposal_id, publication_id), by = "proposal_id") |>
   distinct(publication_id, name, .keep_all = TRUE) |>
   left_join(people |> select(person_id, slug), by = "person_id")
-measures <- tables$measures |> semi_join(cases, by = "publication_id") |> arrange(publication_id, measure_no)
+# Budget bills hold hundreds of appropriations and are left out
+bills <- tables$bills |> filter(is_budget == 0, submitted >= rated_from)
+# The government's bills are split into measures by hand; a new bill waits as one measure
+bill_measures <- read_ratings("government-measures.csv", ",") |>
+  mutate(measure_no = as.integer(measure_no), kind = "request")
+new_bills <- bills |> anti_join(bill_measures, by = "publication_id") |>
+  transmute(publication_id, measure_no = 1L, kind = "request", measure = title)
+measures <- bind_rows(
+  tables$measures |> semi_join(cases, by = "publication_id"),
+  bill_measures |> semi_join(bills, by = "publication_id"), new_bills) |>
+  arrange(publication_id, measure_no)
 
 ratings <- read_ratings("ai-ratings.csv", ",") |> mutate(measure_no = as.integer(measure_no))
 assessments <- read_ratings("ai-assessments.csv", ",")
@@ -93,6 +103,13 @@ stopifnot(
     left_join(best_level, by = "assessment") |> pull(best) |> (\(b) !anyNA(b) && all(b <= 3))()
 )
 
+state_name <- function(status) {
+  recode(as.character(status), "1" = "decided", "2" = "in committee", "3" = "received",
+         "5" = "withdrawn", .default = "unknown", .missing = "unknown")
+}
+# Two ministers can share a ministry; both are then listed
+ministers <- tables$ministers |> inner_join(people |> select(person_id, slug), by = "person_id")
+
 measure_records <- function(id, in_scope) {
   measures |> filter(publication_id == id) |>
     left_join(ratings, by = c("publication_id", "measure_no")) |>
@@ -115,9 +132,8 @@ proposals <- cases |>
   left_join(tables$proposal_text |> select(publication_id, submitted_text), by = "publication_id") |>
   transmute(
     id = publication_id, case = proposal_id, title = tidy_title(short_title), reference,
-    session = submitted_session, date = parse_date(submitted_text), committee,
-    state = recode(as.character(status), "1" = "decided", "2" = "in committee", "3" = "received",
-                   "5" = "withdrawn", .default = "unknown"),
+    sender = "representatives", session = submitted_session, date = parse_date(submitted_text), committee,
+    state = state_name(status),
     topics = map(publication_id, \(i) as.list(main_topics$topic[main_topics$publication_id == i])),
     proposers = map(publication_id, \(i) proposers |> filter(publication_id == i) |>
                       transmute(name, party = party_id, slug) |> transpose())
@@ -126,6 +142,12 @@ proposals <- cases |>
   mutate(date_fixed = date < str_c(str_sub(session, 1, 4), "-09-01"),
          date = if_else(date_fixed, str_c(as.integer(str_sub(date, 1, 4)) + 1L, str_sub(date, 5)), date),
          measures = map2(id, date >= rated_from, measure_records)) |>
+  bind_rows(bills |> transmute(
+    id = publication_id, case = case_id, title = str_c(str_to_upper(str_sub(title, 1, 1)), str_sub(title, 2)),
+    reference, sender = "government", session, date = submitted, committee, state = state_name(status),
+    topics = list(list()), proposers = list(list()), ministry, link = na_if(link, ""),
+    ministers = map(ministry, \(m) as.list(ministers$slug[ministers$ministry %in% m])), date_fixed = FALSE,
+    measures = map(publication_id, measure_records, in_scope = TRUE))) |>
   arrange(desc(date), desc(id))
 stopifnot(!anyDuplicated(proposals$id), !anyNA(proposals$date))
 
@@ -137,7 +159,8 @@ write_records(proposals, "proposals.json")
 write_records(people |> transmute(slug, first = first_name, last = last_name, party = party_id,
                                   county, role, title), "people.json")
 write_records(tables$proposal_text |> semi_join(cases, by = "publication_id") |>
-                transmute(id = publication_id, text = reasoning), "reasoning.json")
+                transmute(id = publication_id, text = reasoning) |>
+                bind_rows(bills |> transmute(id = publication_id, text = summary)), "reasoning.json")
 write_records(assessments |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
                 select(id = assessment, direction, strength, basis, dois, before = direction_before,
                        note = hierarchy_note, check = check_note), "assessments.json")
@@ -148,7 +171,7 @@ invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", f
 # Evidence index
 last_run <- tables$runs |> slice_max(finished, n = 1, with_ties = FALSE)
 index_measures <- proposals |>
-  transmute(id, date, committee, parties = map(proposers, \(x) unique(map_chr(x, "party"))),
+  transmute(id, date, sender, committee, parties = map(proposers, \(x) unique(map_chr(x, "party", .default = NA_character_))),
             measure = map(measures, \(m) tibble(status = map_chr(m, "status"),
                                                 direction = map_chr(m, "direction", .default = NA),
                                                 assessment = map_chr(m, "assessment", .default = NA)))) |>

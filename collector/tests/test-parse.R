@@ -35,3 +35,20 @@ test_that("proposers omitted by the service are added from the title", {
   expect_equal(p$person_id, c("1", "2", "3"))
   expect_equal(p$source, c("api", "api", "title"))
 })
+source("../R/bills.R")
+test_that("bill references give the same id from the feed and the Storting", {
+  r <- parse_bill_reference(c("Prop. 39 L (2026\u20132027) Endringer i jordlova", "Prop. 54 LS (2025-2026), Innst. 386 S (2025-2026)", "Meld. St. 4 (2025\u20132026)"))
+  expect_equal(r$publication_id, c("prop-202627-039l", "prop-202526-054ls", NA))
+  expect_equal(as.character(r$reference[1]), "Prop. 39 L (2026\u20132027)")
+})
+test_that("the feed gives title, date and link without tracking", {
+  doc <- read_xml('<rss xmlns:a="http://www.w3.org/2005/Atom"><channel><item><title>Prop. 7 L (2025-2026) Endringer i x-loven</title>
+    <link>https://example.org/a/?utm=1</link><description>Kort om loven.</description><a:updated>2025-10-17T10:00:00Z</a:updated></item></channel></rss>')
+  b <- parse_feed(doc, "D")
+  expect_equal(c(b$title, b$submitted, b$link, b$summary, b$ministry), c("Endringer i x-loven", "2025-10-17", "https://example.org/a/", "Kort om loven.", "D"))
+})
+test_that("budget bills are recognised", {
+  is_budget <- \(x) str_detect(x, BUDGET)
+  expect_true(all(is_budget(c("Endringar i statsbudsjettet 2026 under Finansdepartementet", "Skatter og avgifter 2027", "Kommuneproposisjonen 2027"))))
+  expect_false(any(is_budget(c("Endringer i jordlova", "Lov om inkasso"))))
+})

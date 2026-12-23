@@ -2,7 +2,8 @@
 
 Collects representative proposals (Dokument 8) from the Storting's open data service into SQLite:
 who proposed them, the reasoning, and each requested measure as its own row.
-It does not rate evidence.
+It also collects the government's bills (Prop. L, S and LS) since 1 October 2025 from the feed on regjeringen.no,
+with committee and status from the Storting. It does not rate evidence.
 
 ## Run
 
@@ -28,13 +29,17 @@ Daily update with cron:
 | `measures` | requested measure; `kind` separates requests from legal text |
 | `proposal_text` | document, with reasoning and signatures |
 | `topics` | proposal and topic |
+| `bills` | government bill, with ministry, summary and `is_budget` |
+| `ministers` | sitting minister and ministry |
 | `runs` | completed run |
 
 `proposals_per_person` counts distinct documents, so LS proposals count once.
 
 ## Known limits
 
-- Covers Dokument 8 only: no government bills, votes, party programmes or news.
+- No votes, white papers, party programmes or news.
+- The feed gives a summary of each bill, not its measures. Bills missing from the feed are added in `bills-extra.csv`.
+- Budget bills are found by title (`BUDGET` in `R/bills.R`).
 - Withdrawn proposals are filed under another case type by the Storting and are not collected.
 - `party_id` in `proposers` is the party the service reports at collection time.
 

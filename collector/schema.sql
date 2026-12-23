@@ -22,3 +22,9 @@ CREATE VIEW IF NOT EXISTS proposals_per_person AS
   FROM proposers p JOIN proposals o ON o.proposal_id = p.proposal_id
   WHERE p.person_id IS NOT NULL
   GROUP BY p.person_id, o.submitted_session;
+CREATE TABLE IF NOT EXISTS bills (
+  publication_id TEXT PRIMARY KEY, reference TEXT, session TEXT, title TEXT, submitted TEXT,
+  ministry TEXT, link TEXT, summary TEXT, is_budget INTEGER,
+  case_id TEXT, committee TEXT, status INTEGER);
+CREATE TABLE IF NOT EXISTS ministers (
+  person_id TEXT PRIMARY KEY, ministry TEXT);

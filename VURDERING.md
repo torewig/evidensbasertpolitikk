@@ -6,9 +6,18 @@ Reglene er de samme for alle tiltak. De er forklart for lesere på Metode-siden.
 
 1. `Rscript collector/collect.R && Rscript build.R` henter nye forslag og viser hvor mange tiltak som venter.
 2. `Rscript tools/waiting.R waiting.md` skriver tiltakene som venter, uten navn og partier. Vurder bare ut fra denne filen.
+   Et nytt forslag fra regjeringen står som ett tiltak med tittelen. Del det først i tiltak, se under.
 3. Vurder hvert tiltak etter reglene under, og legg inn rader i `ratings/ai-ratings.csv`, `ai-assessments.csv` og `sources.csv`.
 4. `Rscript tools/check-references.R <DOI> ...` for hver ny referanse. Les sammendraget og sjekk at begrunnelsen stemmer med det.
 5. `RECORD_INDEX=1 Rscript build.R`, og deretter testene i `tests/`.
+
+## Forslag fra regjeringen
+
+- Skriv ett tiltak per selvstendig, vesentlig endring som er nevnt i sammendraget, høyst fem, de mest vidtrekkende først. Bruk egne, nøytrale ord. Legg dem i `ratings/government-measures.csv`.
+- Rent tekniske endringer og gjennomføring av EØS-regler er ett tiltak.
+- Budsjettsaker er ikke med. De kjennes igjen på tittelen.
+- Resten følger de samme reglene. Avsenderen kan ikke skjules, så vær særlig nøye med å være like streng.
+- Forslagene teller for regjeringen og statsråden, ikke for partiets score.
 
 ## Kan tiltaket vurderes?
 

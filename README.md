@@ -1,6 +1,6 @@
 # Evidensbasert politikk
 
-Et statisk nettsted bygget i R fra Stortingets åpne data. Nettstedet trenger verken serverkode eller database.
+Et statisk nettsted bygget i R fra Stortingets åpne data og regjeringens oversikt over proposisjoner. Nettstedet trenger verken serverkode eller database.
 
 ## Kjøre
 
@@ -31,12 +31,13 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 
 | Sti | Innhold |
 | --- | --- |
-| `collector/` | henter forslag fra Stortinget til en SQLite-database |
+| `collector/` | henter forslag fra Stortinget og regjeringen til en SQLite-database |
 | `build.R` | gjør database og vurderinger om til `site/data/*.json` |
 | `index.R` | regner ut evidensindeksen, brukes av `build.R` |
 | `tools/` | lister tiltak som venter, uten navn og partier, og slår opp referanser |
 | `web/` | side, stil og skript, kopieres til `site/` |
 | `ratings/ai-ratings.csv` | ett svar per tiltak: vurdert eller ikke, mål, vurdering, overførbarhet |
+| `ratings/government-measures.csv` | tiltakene i regjeringens forslag, skrevet av Claude ut fra sammendragene |
 | `ratings/ai-assessments.csv` | retning, styrke, begrunnelse og kilder for hver vurdering |
 | `ratings/sources.csv` | kildene med full referanse, fagfelt (`field`), hvor de er kontrollert (`verified_in`) og nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
 | `ratings/index-history.csv` | indeksen slik den først ble regnet ut for hver uke og metodeversjon. `afterwards` er `TRUE` for uker som ble regnet ut i ettertid |
@@ -46,10 +47,10 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 
 ## Vurderingene
 
-- Claude, en KI-modell, har vurdert alle 1212 tiltak fra 2026 ut fra sammendrag av studier. Ingen mennesker har kontrollert dem.
+- Claude, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier. Ingen mennesker har kontrollert dem.
 - Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
-- Alle 246 referanser ble kontrollert mot Crossref og OpenAlex 23.12.2026. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
+- Alle 339 referanser ble kontrollert mot Crossref og OpenAlex 23.12.2026. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
 - Prosent vises fra 10 vurderbare tiltak (`MIN_RATED` i `web/app.js`).
 
 ## Evidensindeksen
@@ -60,8 +61,9 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 
 ## Kjente begrensninger
 
-- Bare representantforslag. Regjeringens forslag, stemmegivning, partiprogram og nyheter mangler.
-- Forslag fra 2025 vises, men er ikke vurdert.
+- Statsbudsjettet, endringer i det, stortingsmeldinger, stemmegivning, partiprogram og nyheter mangler.
+- Regjeringens forslag deles i tiltak ut fra sammendrag, ikke hele proposisjonen. Avsenderen kan ikke skjules under vurderingen.
+- Forslag som mangler i regjeringens oversikt, legges inn for hånd i `collector/bills-extra.csv`.
 - Bare sittende representanter og statsråder har egne sider. Varamedlemmer står med navn på forslagene.
 - Dokument 8:214 S er datert 2025 i kilden. `build.R` retter årstallet, og siden sier fra om det.
 

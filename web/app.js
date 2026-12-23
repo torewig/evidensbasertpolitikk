@@ -36,6 +36,7 @@ const dot = p => `<i class="dot" style="${colour(p)}"></i>`;
 const fullName = p => `${p.first} ${p.last}`;
 const countMeasures = list => list.reduce((n, p) => n + p.measures.length, 0);
 const measuresOf = list => list.flatMap(p => p.measures);
+const isGov = p => p.sender === "government";
 const isRated = m => m.status === "assessed";
 const get = async name => {
   const r = await fetch(`data/${name}.json`);
@@ -50,16 +51,16 @@ function outcome(p) {
   const n = f => p.measures.filter(f).length;
   const tags = Object.entries(DIRECTIONS).map(([d, label]) => [d, label, n(m => m.direction === d)]).filter(x => x[2])
     .map(([d, label, k]) => `<span class="tag" data-d="${esc(d)}">${k} ${label.toLowerCase()}</span>`);
-  const other = [["not ratable", "kan ikke vurderes"], ["waiting", "venter på vurdering"], ["outside", "fra 2025, ikke vurdert"]]
+  const other = [["not ratable", "kan ikke vurderes"], ["waiting", "venter på vurdering"]]
     .map(([k, label]) => [label, n(m => m.status === k)]).filter(x => x[1]).map(([label, k]) => `<span class="tag none">${k} ${label}</span>`);
   return `<span class="tags">${tags.concat(other).join("")}</span>`;
 }
 
 function proposalItem(p) {
-  const parties = [...new Set(p.proposers.map(x => x.party))];
+  const from = isGov(p) ? `Regjeringen, ${esc(p.ministry)}` : [...new Set(p.proposers.map(x => x.party))].map(x => dot(x) + esc(x)).join("&ensp;");
   return `<li><a href="#proposal-${esc(p.id)}"><b>${esc(p.title)}</b>
     <span class="meta"><span>${day(p.date)}</span><span>${plural(p.measures.length, "tiltak")}</span>
-    <span>${parties.map(x => dot(x) + esc(x)).join("&ensp;")}</span></span>${outcome(p)}<span class="go">${p.measures.some(m => m.status === "assessed" || m.status === "not ratable") ? "Se vurderingen" : "Se forslaget"}</span></a></li>`;
+    <span>${from}</span></span>${outcome(p)}<span class="go">${p.measures.some(m => m.status === "assessed" || m.status === "not ratable") ? "Se vurderingen" : "Se forslaget"}</span></a></li>`;
 }
 
 function bars(rows, max = Math.max(...rows.map(r => r.n))) {
@@ -76,7 +77,7 @@ function committeeRows(list, link) {
 }
 
 function tally(list) {
-  const all = measuresOf(list).filter(m => m.status !== "outside"), rated = all.filter(isRated);
+  const all = measuresOf(list), rated = all.filter(isRated);
   const n = Object.fromEntries(Object.keys(DIRECTIONS).map(d => [d, rated.filter(m => m.direction === d).length]));
   return { all: all.length, rated: rated.length, unratable: all.filter(m => m.status === "not ratable").length,
     waiting: all.filter(m => m.status === "waiting").length, n, share: rated.length ? Math.round(100 * n.Supports / rated.length) : 0 };
@@ -88,8 +89,8 @@ const spread = t => `<div class="scale">${Object.entries(DIRECTIONS).map(([d, la
 
 function scorePanel(list) {
   const t = tally(list);
-  if (!t.all) return `<p><strong>Ingen score.</strong> Ingen egne forslag fra 2026.</p>`;
-  const progress = `<p class="small">${t.rated + t.unratable} av ${num(t.all)} tiltak fra 2026 er gjennomgått. ${t.unratable} av dem kan ikke vurderes, for eksempel fordi de bare ber om en utredning.${t.waiting ? ` ${num(t.waiting)} venter.` : ""}</p>`;
+  if (!t.all) return `<p><strong>Ingen score.</strong> Ingen forslag i denne stortingsperioden.</p>`;
+  const progress = `<p class="small">${t.rated + t.unratable} av ${num(t.all)} tiltak er gjennomgått. ${t.unratable} av dem kan ikke vurderes, for eksempel fordi de bare ${list.every(isGov) ? "flytter ansvar eller endrer saksgang" : "ber om en utredning"}.${t.waiting ? ` ${num(t.waiting)} venter.` : ""}</p>`;
   if (!t.rated) return `<p><strong>Ingen score ennå.</strong> Ingen vurderbare tiltak så langt.</p>${progress}`;
   const head = t.rated < MIN_RATED
     ? `<p class="score"><b>${t.n.Supports} av ${t.rated}</b> tiltak har støtte i forskning</p><p class="small">For få tiltak til å regne ut en prosent. Det trengs minst ${MIN_RATED}.</p>`
@@ -125,24 +126,23 @@ function seatMap() {
 }
 
 function home() {
-  const reps = people.filter(p => p.role === "representative"), t = tally(proposals);
+  const reps = people.filter(p => p.role === "representative"), t = tally(proposals), gov = tally(proposals.filter(isGov));
   const parties = LEFT_TO_RIGHT.map(id => ({ id, t: tally(proposals.filter(p => p.proposers.some(x => x.party === id))) }));
   const bar = ({ id, t }) => ({ label: partyName(id), n: t.rated < MIN_RATED ? 0 : t.share, text: t.rated < MIN_RATED ? shortScore(t) : `${t.share} % (${shortScore(t)})`, href: `#party-${id}`, style: colour(id) });
   main.innerHTML = `<div class="top"><div class="wrap hero"><div>
       <h1>Hvor evidensbasert er norsk politikk?</h1>
       <p>Denne nettsiden evaluerer hvor evidensbaserte forslag fra stortingsrepresentanter og regjering er, brutt ned på fagområder og partier.</p>
-      <p>Dataene starter i 2026. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
-      <p class="small soft">Regjeringens forslag er ikke med ennå.</p>
+      <p>Dataene starter i oktober 2025. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
+      <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap ved Universitetet i Oslo, med Claude.</p>
       <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
       <p>Indeksen viser hvor sterk støtte forslagene har i forskning. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a></p>
-      <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak fra 2026 gjennomgått. ` : `Alle ${num(t.all)} tiltak fra 2026 er gjennomgått. `}En KI-modell har gjort vurderingene, og ingen mennesker har kontrollert dem.</p>
-      <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap, med Claude.</p>
-      <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a></p></div>
+      <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak gjennomgått. ` : `Alle ${num(t.all)} tiltak siden oktober 2025 er gjennomgått. `}En KI-modell har gjort vurderingene, og ingen mennesker har kontrollert dem.</p>
+      <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a><a href="#government">Se regjeringen</a></p></div>
       <div>${seatMap()}</div></div></div>
-    <section class="wrap"><h2>Indeksen gjennom året</h2>${trendChart()}</section>
+    <section class="wrap"><h2>Indeksen gjennom stortingsperioden</h2>${trendChart()}</section>
     <section class="wrap"><div class="two"><div><h2>Hva forskningen sier om tiltakene</h2>${spread(t)}
       <p class="small">${num(t.unratable)} tiltak kan ikke vurderes, fordi de ikke har en virkning som kan testes.${t.waiting ? ` ${num(t.waiting)} tiltak venter.` : ""} <a href="#method">Slik vurderes tiltakene</a></p></div>
-      <div><h2>Andel tiltak med støtte, etter parti</h2>${bars(parties.map(bar), 100)}<p class="small soft">Bruk ikke tallene til å rangere partier. For lite forskning trekker scoren ned, og kan skyldes at søkene ikke fant studien. Et tiltak fra flere partier teller hos alle. Partier med færre enn ${MIN_RATED} vurderbare tiltak får ingen prosent.${t.waiting ? " Tallene kan endre seg når flere saksområder er gjennomgått." : ""}</p></div></div></section>
+      <div><h2>Andel tiltak med støtte, etter parti</h2>${bars(parties.map(bar), 100)}<p class="small">Partiene vurderes etter representantenes egne forslag. Regjeringen vurderes for seg: ${gov.n.Supports} av ${gov.rated} vurderbare tiltak (${gov.share} %) har støtte. <a href="#government">Se regjeringens forslag</a></p><p class="small soft">Bruk ikke tallene til å rangere partier. For lite forskning trekker scoren ned, og kan skyldes at søkene ikke fant studien. Et tiltak fra flere partier teller hos alle. Partier med færre enn ${MIN_RATED} vurderbare tiltak får ingen prosent.${t.waiting ? " Tallene kan endre seg når flere saksområder er gjennomgått." : ""}</p></div></div></section>
     <section class="wrap"><h2>Nyeste forslag</h2><ul class="list">${proposals.slice(0, 6).map(proposalItem).join("")}</ul>
       <p style="margin-top:12px"><a href="#proposals">Alle ${num(proposals.length)} forslag</a></p></section>
     <section class="wrap" id="about-site"><h2>Hvem står bak</h2>
@@ -166,6 +166,7 @@ function home() {
   svg.addEventListener("click", e => { const s = e.target.closest(".seat"); if (s) location.hash = `person-${s.dataset.s}`; });
 }
 
+const monthYear = iso => new Date(iso + "T12:00").toLocaleDateString("nb-NO", { month: "long", year: "numeric" });
 const shortDay = iso => new Date(iso + "T12:00").toLocaleDateString("nb-NO", { day: "numeric", month: "short" });
 const range = r => `${Math.round(r.low)} til ${Math.round(r.high)}`;
 // The drawing is narrower on phones, so its text stays readable
@@ -194,7 +195,7 @@ function trendChart() {
     ${hasIndex(last) ? `<circle class="mark" cx="${x(end)}" cy="${y(last.index)}" r="5"/><text x="${x(end) + 10}" y="${y(last.index) + 5}" style="fill:var(--ink);font-weight:700">${Math.round(last.index)}</text>` : ""}
     <g id="cross" visibility="hidden"><line class="cross" y1="${CHART.top}" y2="${CHART.h - CHART.bottom}"/><circle class="mark" r="5"/></g></svg>
     <output id="trend-text"></output>
-    <p class="small soft">Hvert punkt gjelder forslag fra de ${index.trend_weeks} ukene før, mens hovedtallet gjelder ${index.weeks} uker. Det skraverte feltet er et 95 % usikkerhetsintervall. Aksen stopper på ${max}, men skalaen går til 100. Sakene skifter gjennom året, så små utslag betyr ikke at politikken har endret seg.</p></div>`;
+    <p class="small soft">Hvert punkt gjelder forslag fra de ${index.trend_weeks} ukene før, mens hovedtallet gjelder hele perioden siden ${monthYear(index.from)}. Det skraverte feltet er et 95 % usikkerhetsintervall. Aksen stopper på ${max}, men skalaen går til 100. Sakene skifter gjennom året, så små utslag betyr ikke at politikken har endret seg.</p></div>`;
 }
 function wireTrend() {
   const svg = document.getElementById("trend"), out = document.getElementById("trend-text"), cross = document.getElementById("cross");
@@ -228,20 +229,23 @@ function rangeList(rows) {
 function indexPage() {
   const h = index.headline[0], little = Math.round(100 * h.too_little / h.measures);
   const committees = [...index.committees].sort((a, b) => a.group.localeCompare(b.group, "nb")).map(r => ({ ...r, label: esc(r.group) }));
+  const names = { representatives: "Stortingsrepresentantene", government: `<a href="#government">Regjeringen</a>` };
+  const senders = [...index.senders].reverse().map(r => ({ ...r, label: names[r.group] }));
   const parties = LEFT_TO_RIGHT.map(id => ({ id, r: index.parties.find(r => r.group === id) })).filter(x => x.r)
     .map(({ id, r }) => ({ ...r, label: `<a href="#party-${id}">${esc(partyName(id))}</a>`, colour: colour(id) }));
   main.innerHTML = `<div class="top"><div class="wrap"><h1>Evidensindeksen</h1>
       <p class="figure">${Math.round(h.index)}<small>av 100</small></p>
-      <p style="margin-top:12px">Med 95 % usikkerhetsintervall fra ${range(h)}. Tallet gjelder ${num(h.measures)} vurderbare tiltak i ${num(h.proposals)} representantforslag fra de siste ${index.weeks} ukene, fram til ${day(index.week)}.</p>
+      <p style="margin-top:12px">Med 95 % usikkerhetsintervall fra ${range(h)}. Tallet gjelder ${num(h.measures)} vurderbare tiltak i ${num(h.proposals)} forslag fra stortingsrepresentanter og regjering siden ${monthYear(index.from)}, fram til ${day(index.week)}.</p>
       <p>Indeksen er 100 hvis randomiserte studier støtter alle tiltakene, og 0 hvis ingen av dem har støtte. <a href="#method">Slik regnes den ut</a></p></div></div>
     <section class="wrap"><h2>Uke for uke</h2>${trendChart()}
       <details><summary>Vis tallene i en tabell</summary><table><thead><tr><th>Uke fram til</th><th>Indeks</th><th>Usikkerhet</th><th>Vurderbare tiltak</th><th>For lite forskning</th></tr></thead><tbody>${[...index.trend].reverse().map(r => `<tr><td><strong>${day(r.week)}</strong></td><td data-l="Indeks">${hasIndex(r) ? Math.round(r.index) : "Ingen verdi"}</td><td data-l="Usikkerhet">${hasIndex(r) ? range(r) : ""}</td><td data-l="Vurderbare tiltak">${r.measures}</td><td data-l="For lite forskning">${hasIndex(r) ? `${Math.round(100 * r.too_little / r.measures)} %` : ""}</td></tr>`).join("")}</tbody></table></details></section>
     <section class="wrap"><h2>${little} % av tiltakene har for lite forskning, og det trekker indeksen ned</h2>
       <p>For lite forskning gir 0 poeng, fordi støtten ikke er dokumentert. Det betyr ikke at tiltaket er dårlig. Noen ganger betyr det bare at søket ikke fant studien.</p>
       <p>Uten disse tiltakene ville indeksen vært <strong>${Math.round(h.index_known)}</strong>, men da ut fra bare ${num(h.measures - h.too_little)} tiltak. Hvis nivå 1 til 3 i evidenshierarkiet telte likt, ville den vært <strong>${Math.round(h.index_equal)}</strong>.</p></section>
+    <section class="wrap"><h2>Representantene og regjeringen</h2>${rangeList(senders)}<p>De to gruppene foreslår ulike typer tiltak, og regjeringen har få som kan vurderes. Forskjellen sier derfor lite om hvem som er mest evidensbasert.</p></section>
     <section class="wrap"><h2>Etter saksområde</h2>${rangeList(committees)}</section>
-    <section class="wrap"><h2>Etter parti</h2><p>Bruk ikke tallene til å rangere partier. Intervallene er brede, og partiene foreslår tiltak på ulike områder. Et tiltak fra flere partier teller hos alle.</p>${rangeList(parties)}</section>
-    <section class="wrap"><h2>Hva indeksen ikke måler</h2><p>Den gjelder forslag fra stortingsrepresentanter, ikke vedtatt politikk eller regjeringens forslag. Den sier heller ikke om målene er gode. KI-vurderingene bak er ikke kontrollert av mennesker.</p></section>`;
+    <section class="wrap"><h2>Etter parti</h2><p>Gjelder bare representantenes egne forslag. Bruk ikke tallene til å rangere partier. Intervallene er brede, og partiene foreslår tiltak på ulike områder. Et tiltak fra flere partier teller hos alle.</p>${rangeList(parties)}</section>
+    <section class="wrap"><h2>Hva indeksen ikke måler</h2><p>Den gjelder forslag, ikke vedtatt politikk. Statsbudsjettet og endringer i det er ikke med. Den sier heller ikke om målene er gode. KI-vurderingene bak er ikke kontrollert av mennesker.</p></section>`;
   wireTrend();
 }
 
@@ -259,7 +263,7 @@ function filterPage(key, intro, fields, render) {
 }
 
 function politicians() {
-  filterPage("politicians", `<h1>Politikere</h1><p>De ${people.length} medlemmene av Stortinget og regjeringen. «3 av 7» betyr at 3 av 7 vurderbare tiltak fra 2026 har støtte i forskning. En strek betyr at ingen egne tiltak er vurdert.</p>`,
+  filterPage("politicians", `<h1>Politikere</h1><p>De ${people.length} medlemmene av Stortinget og regjeringen. «3 av 7» betyr at 3 av 7 vurderbare tiltak har støtte i forskning. Statsråder vurderes etter forslagene fra departementet sitt. En strek betyr at ingen egne tiltak er vurdert.</p>`,
     v => `<label class="wide">Navn eller fylke<input id="pol-q" name="q" type="search" value="${esc(v.q)}" autocomplete="off"></label>
       <label>Parti<select id="pol-party" name="party">${options(partyOptions, v.party)}</select></label>
       <label>Rolle<select id="pol-role" name="role">${options([["", "Alle"], ["representative", "Stortinget"], ["government", "Regjeringen"]], v.role)}</select></label>`,
@@ -276,15 +280,16 @@ function politicians() {
 let shown = 40, matches = [];
 function proposalList() {
   const committees = [...new Set(proposals.map(p => p.committee).filter(Boolean))].sort((a, b) => a.localeCompare(b, "nb"));
-  filterPage("proposals", `<h1>Forslag</h1><p>Alle representantforslag fra 2025–2026 og 2026–2027. Trykk på et forslag for å se vurderingen av hvert tiltak, begrunnelsen og studiene. Bare forslag fra 2026 er vurdert.</p>`,
+  filterPage("proposals", `<h1>Forslag</h1><p>Alle representantforslag og regjeringens lovforslag og andre proposisjoner siden oktober 2025, uten budsjettsakene. Trykk på et forslag for å se vurderingen av hvert tiltak, begrunnelsen og studiene.</p>`,
     v => `<label class="wide">Søk i titler, tiltak og navn<input id="pro-q" name="q" type="search" value="${esc(v.q)}" placeholder="for eksempel fastlege" autocomplete="off"></label>
+      <label>Avsender<select id="pro-sender" name="sender">${options([["", "Alle"], ["representatives", "Stortingsrepresentanter"], ["government", "Regjeringen"]], v.sender)}</select></label>
       <label>Parti<select id="pro-party" name="party">${options(partyOptions, v.party)}</select></label>
       <label>Komité<select id="pro-committee" name="committee">${options([["", "Alle komiteer"], ...committees.map(c => [c, c]), ["-", "Ingen komité ennå"]], v.committee)}</select></label>
-      <label>Forskningen<select id="pro-show" name="show">${options([["", "Alle forslag"], ["Supports", "Støtter minst ett tiltak"], ["Mixed", "Er blandet for minst ett tiltak"], ["Contradicts", "Taler imot minst ett tiltak"], ["Too little evidence", "For lite forskning om minst ett tiltak"], ["randomised", "Randomisert studie bak minst ett tiltak"], ["not ratable", "Har tiltak som ikke kan vurderes"], ["waiting", "Venter på vurdering"], ["outside", "Fra 2025, vurderes ikke"]], v.show)}</select></label>`,
+      <label>Forskningen<select id="pro-show" name="show">${options([["", "Alle forslag"], ["Supports", "Støtter minst ett tiltak"], ["Mixed", "Er blandet for minst ett tiltak"], ["Contradicts", "Taler imot minst ett tiltak"], ["Too little evidence", "For lite forskning om minst ett tiltak"], ["randomised", "Randomisert studie bak minst ett tiltak"], ["not ratable", "Har tiltak som ikke kan vurderes"], ["waiting", "Venter på vurdering"]], v.show)}</select></label>`,
     v => {
       const words = (v.q || "").toLowerCase().split(/\s+/).filter(Boolean);
       matches = proposals.filter(p => (!v.party || p.proposers.some(x => x.party === v.party)) &&
-        (!v.committee || (p.committee || "-") === v.committee) &&
+        (!v.sender || p.sender === v.sender) && (!v.committee || (p.committee || "-") === v.committee) &&
         (!v.show || p.measures.some(m => m.status === v.show || m.direction === v.show || (v.show === "randomised" && isRandomised(m)))) &&
         words.every(w => p.search.includes(w)));
       shown = 40;
@@ -305,12 +310,13 @@ function person(slug) {
   const p = personBySlug[slug];
   if (!p) return missing();
   const list = p.proposals, minister = p.role === "government";
-  const own = minister ? `<p><strong>Ingen score ennå.</strong> Statsråder skal vurderes etter regjeringens forslag på eget område. De er ikke hentet inn.</p>`
-    : list.length ? scorePanel(list) : `<p><strong>Ingen egen score.</strong> ${esc(p.last)} har ikke lagt fram egne representantforslag i de to siste sesjonene.</p>`;
+  const others = minister ? [...new Set(list.flatMap(x => x.ministers))].filter(x => x !== slug).map(x => personBySlug[x]) : [];
+  const own = minister ? (list.length ? `${scorePanel(list)}<p class="small">Gjelder alle forslagene fra ${esc(list[0].ministry)} siden oktober 2025, også fra før en eventuell statsrådsendring.${others.length ? ` Departementet ledes også av ${others.map(x => `<a href="#person-${esc(x.slug)}">${esc(fullName(x))}</a>`).join(" og ")}, og scoren er felles.` : ""}</p>` : `<p><strong>Ingen egen score.</strong> Ingen av forslagene som er med, kommer fra et departement ${esc(p.last)} leder.</p>`)
+    : list.length ? scorePanel(list) : `<p><strong>Ingen egen score.</strong> ${esc(p.last)} har ikke lagt fram egne representantforslag siden oktober 2025.</p>`;
   main.innerHTML = `<div class="top"><div class="wrap"><h1>${esc(fullName(p))}</h1>
       <p>${dot(p.party)}<a href="#party-${esc(p.party)}">${esc(partyName(p.party))}</a>, ${esc(p.title || p.county)}</p></div></div>
     <section class="wrap"><div class="two">
-      <div class="panel"><h2>${minister ? "Regjeringens politikk" : "Egne forslag"}</h2>${own}</div>
+      <div class="panel"><h2>${minister ? "Forslag fra departementet" : "Egne forslag"}</h2>${own}</div>
       <div class="panel"><h2>Partiet: ${esc(PARTY[p.party] || p.party)}</h2>${scorePanel(ofParty(p.party))}</div></div>
       <p class="small soft" style="margin-top:14px">Vurdert av en KI-modell, ikke kontrollert av mennesker. Scoren sier noe om tiltakene, ikke om personen er ærlig eller dyktig.</p></section>
     ${measureTable(list)}
@@ -332,8 +338,8 @@ function party(id) {
   if (!PARTY[id]) return missing();
   const members = people.filter(p => p.party === id && p.role === "representative").sort((a, b) => a.last.localeCompare(b.last, "nb"));
   const list = ofParty(id);
-  main.innerHTML = `<div class="top"><div class="wrap"><h1>${esc(PARTY[id])}</h1><p>${dot(id)}${esc(id)}, ${plural(members.length, "representant", "representanter")}. De har lagt fram ${plural(list.length, "forslag")} med ${plural(countMeasures(list), "tiltak")} i de to siste sesjonene.</p></div></div>
-    <section class="wrap"><div class="two"><div class="panel"><h2>Partiets score</h2>${scorePanel(list)}<p class="small">Bygger på alle forslag som partiets representanter har lagt fram, alene eller med andre. Partiprogram og stemmegivning er ikke med ennå.</p></div><div><h2>Komiteene som fikk forslagene</h2>${list.length ? bars(committeeRows(list)) : "<p>Ingen.</p>"}</div></div></section>
+  main.innerHTML = `<div class="top"><div class="wrap"><h1>${esc(PARTY[id])}</h1><p>${dot(id)}${esc(id)}, ${plural(members.length, "representant", "representanter")}. De har lagt fram ${plural(list.length, "forslag")} med ${plural(countMeasures(list), "tiltak")} siden oktober 2025.</p></div></div>
+    <section class="wrap"><div class="two"><div class="panel"><h2>Partiets score</h2>${scorePanel(list)}<p class="small">Bygger på alle forslag som partiets representanter har lagt fram, alene eller med andre.${id === "A" ? ` <a href="#government">Regjeringens forslag</a> vurderes for seg.` : ""} Partiprogram og stemmegivning er ikke med ennå.</p></div><div><h2>Komiteene som fikk forslagene</h2>${list.length ? bars(committeeRows(list)) : "<p>Ingen.</p>"}</div></div></section>
     ${measureTable(list)}
     <section class="wrap"><h2>Representantene</h2><p>Tallet er tiltak med støtte i forskning, av de egne tiltakene som kan vurderes.</p><ul class="list people">${members.map(p => `<li><a href="#person-${esc(p.slug)}"><span><strong>${esc(p.last)}</strong>, ${esc(p.first)}</span><span class="n">${shortScore(tally(p.proposals))}</span></a></li>`).join("")}</ul></section>
     ${list.length ? `<section class="wrap"><h2>Nyeste forslag</h2><ul class="list">${list.slice(0, 10).map(proposalItem).join("")}</ul>${list.length > 10 ? `<p style="margin-top:14px"><a id="all-party" href="#proposals">Alle ${plural(list.length, "forslag")} fra ${esc(PARTY[id])}</a></p>` : ""}</section>` : ""}`;
@@ -347,7 +353,6 @@ const bestLevel = a => Math.min(...a.dois.map(d => sources[d].level || 9));
 const isRandomised = m => m.direction && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === 1;
 function verdict(m) {
   if (m.status === "waiting") return `<span class="state">Venter på vurdering</span>`;
-  if (m.status === "outside") return `<span class="state">Fra 2025, vurderes ikke nå</span>`;
   if (m.status === "not ratable") return `<p class="state"><strong>Kan ikke vurderes.</strong> ${REASON[m.reason]}</p>`;
   const a = assessments[m.assessment];
   return `<div class="panel verdict">${tag(m)}<p><strong>Mål:</strong> ${esc(m.aim)}</p><p>${esc(a.basis)}</p>
@@ -357,25 +362,42 @@ function verdict(m) {
     ${a.check === "direction" ? `<p class="small soft">Endret fra «For lite forskning» etter <a href="#method">kontrollen av referansene</a>.</p>` : ""}</div>`;
 }
 
+const repSenders = p => `<section class="wrap"><h2>${plural(p.proposers.length, "forslagsstiller", "forslagsstillere")}</h2><ul class="chips">${p.proposers.map(x => `<li>${dot(x.party)}${x.slug ? `<a href="#person-${esc(x.slug)}">${esc(x.name)}</a>` : esc(x.name)} (${esc(x.party)})</li>`).join("")}</ul>
+      ${p.proposers.some(x => !x.slug) ? `<p class="small soft">Navn uten lenke har ikke plass på Stortinget nå, for eksempel fordi de møtte som vara.</p>` : ""}</section>`;
+const govSender = p => p.ministers.length ? `<section class="wrap"><h2>Ansvarlig statsråd nå</h2><ul class="chips">${p.ministers.map(x => personBySlug[x]).map(x => `<li>${dot(x.party)}<a href="#person-${esc(x.slug)}">${esc(fullName(x))}</a> (${esc(x.title.toLowerCase())})</li>`).join("")}</ul></section>` : "";
+
+function government() {
+  const list = proposals.filter(isGov), r = index.senders.find(x => x.group === "government"), ministries = {};
+  for (const p of list) (ministries[p.ministry] ||= []).push(p);
+  main.innerHTML = `<div class="top"><div class="wrap"><h1>Regjeringen</h1><p>${plural(list.length, "lovforslag eller annen proposisjon", "lovforslag og andre proposisjoner")} med ${plural(countMeasures(list), "tiltak")} siden oktober 2025. Statsbudsjettet og endringer i det er ikke med.</p></div></div>
+    <section class="wrap"><div class="two"><div class="panel"><h2>Regjeringens score</h2>${scorePanel(list)}</div>
+      <div class="panel"><h2>På evidensindeksen</h2>${hasIndex(r) ? `<p class="score"><b>${Math.round(r.index)} av 100</b></p><p class="small">95 % usikkerhetsintervall fra ${range(r)}. <a href="#index">Om indeksen</a></p>` : "<p>For få vurderbare tiltak.</p>"}
+      <p class="small">Mange proposisjoner endrer regler, ansvar eller saksgang, eller innfører avtaler og EØS-regler. Slike tiltak kan ofte ikke vurderes.</p></div></div>
+      <p class="small soft" style="margin-top:14px">Vurdert av en KI-modell, ikke kontrollert av mennesker. Modellen visste at forslagene kom fra regjeringen.</p></section>
+    ${measureTable(list)}
+    <section class="wrap"><h2>Etter departement</h2><p>Tallet er tiltak med støtte i forskning, av tiltakene som kan vurderes.</p><ul class="list people">${Object.entries(ministries).sort((a, b) => a[0].localeCompare(b[0], "nb")).map(([name, l]) => `<li><a href="#person-${esc(l[0].ministers[0])}"><span><strong>${esc(name)}</strong><span class="meta">${plural(l.length, "forslag")}. ${l[0].ministers.map(x => esc(fullName(personBySlug[x]))).join(" og ")}</span></span><span class="n">${shortScore(tally(l))}</span></a></li>`).join("")}</ul></section>
+    <section class="wrap"><h2>Nyeste forslag</h2><ul class="list">${list.slice(0, 10).map(proposalItem).join("")}</ul><p style="margin-top:14px"><a id="all-gov" href="#proposals">Alle ${plural(list.length, "forslag")} fra regjeringen</a></p></section>`;
+  document.getElementById("all-gov").addEventListener("click", () => remember("proposals", { sender: "government" }));
+}
+
 function proposal(id) {
   const p = byId[id];
   if (!p) return missing();
   const requests = p.measures.filter(m => m.kind === "request"), legal = p.measures.filter(m => m.kind !== "request");
   main.innerHTML = `<div class="top"><div class="wrap"><h1 style="font-size:clamp(26px,3.6vw,38px)">${esc(p.title)}</h1>
-      <p>Fra ${[...new Set(p.proposers.map(x => x.party))].map(x => dot(x) + esc(x)).join(", ")}. ${esc(p.reference)}, ${day(p.date)}${p.date_fixed ? " (dokumentet oppgir feil år)" : ""}.${STATE[p.state] ? ` Status: ${STATE[p.state]}.` : ""}</p>
-      <p><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Saker/Sak/?p=${encodeURIComponent(p.case)}">Les saken hos Stortinget</a></p></div></div>
-    <section class="wrap"><h2>${p.measures.some(m => m.status !== "outside" && m.status !== "waiting") ? `Vurdering av ${plural(p.measures.length, "tiltak")}` : plural(p.measures.length, "tiltak")}</h2>${outcome(p)}${p.measures.some(isRated) ? `<p class="small soft">Vurdert av en KI-modell ut fra sammendrag av studier, ikke kontrollert av mennesker.</p>` : ""}<ol class="measures">${[...requests, ...legal].map(m => `<li><span class="no">${m.no}</span><div>
+      <p>Fra ${isGov(p) ? `<a href="#government">regjeringen</a> ved ${esc(p.ministry)}` : [...new Set(p.proposers.map(x => x.party))].map(x => dot(x) + esc(x)).join(", ")}. ${esc(p.reference)}, ${day(p.date)}${p.date_fixed ? " (dokumentet oppgir feil år)" : ""}.${STATE[p.state] ? ` Status: ${STATE[p.state]}.` : ""}</p>
+      <p><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Saker/Sak/?p=${encodeURIComponent(p.case)}">Les saken hos Stortinget</a>${p.link ? `, eller <a href="${esc(p.link)}">hele proposisjonen hos regjeringen</a>` : ""}</p></div></div>
+    <section class="wrap"><h2>${p.measures.some(m => m.status !== "waiting") ? `Vurdering av ${plural(p.measures.length, "tiltak")}` : plural(p.measures.length, "tiltak")}</h2>${outcome(p)}${p.measures.some(isRated) ? `<p class="small soft">Vurdert av en KI-modell ut fra sammendrag av studier, ikke kontrollert av mennesker.</p>` : ""}${isGov(p) ? `<p class="small soft">Tiltakene er skrevet av KI-modellen ut fra sammendrag av proposisjonen, med høyst fem per forslag. De er ikke sitater.</p>` : ""}<ol class="measures">${[...requests, ...legal].map(m => `<li><span class="no">${m.no}</span><div>
       ${m.kind === "request" ? `<p>${esc(m.text)}</p>` : `<details><summary>Forslag til lovtekst</summary><p>${esc(m.text)}</p></details>`}
       ${verdict(m)}</div></li>`).join("")}</ol></section>
-    <section class="wrap"><h2>${plural(p.proposers.length, "forslagsstiller", "forslagsstillere")}</h2><ul class="chips">${p.proposers.map(x => `<li>${dot(x.party)}${x.slug ? `<a href="#person-${esc(x.slug)}">${esc(x.name)}</a>` : esc(x.name)} (${esc(x.party)})</li>`).join("")}</ul>
-      ${p.proposers.some(x => !x.slug) ? `<p class="small soft">Navn uten lenke har ikke plass på Stortinget nå, for eksempel fordi de møtte som vara.</p>` : ""}</section>
-    <section class="wrap"><h2>Forslagsstillernes begrunnelse</h2><div id="reason"><button id="show-reason" type="button">Vis hele teksten</button></div></section>`;
+    ${isGov(p) ? govSender(p) : repSenders(p)}
+    <section class="wrap"><h2>${isGov(p) ? "Sammendrag av proposisjonen" : "Forslagsstillernes begrunnelse"}</h2><div id="reason"><button id="show-reason" type="button">Vis hele teksten</button></div></section>`;
   document.getElementById("show-reason").addEventListener("click", async e => {
     e.target.disabled = true; e.target.textContent = "Laster …";
     const box = document.getElementById("reason");
     try {
       reasoning ||= Object.fromEntries((await get("reasoning")).map(r => [r.id, r.text]));
-      box.innerHTML = `<div class="reason">${esc(reasoning[id] || "Fant ingen begrunnelse i dokumentet.")}</div>`;
+      box.innerHTML = `<div class="reason">${esc(reasoning[id] || "Fant ingen tekst i dataene.")}</div>`;
     } catch { e.target.disabled = false; e.target.textContent = "Fikk ikke lastet teksten. Prøv igjen"; }
   });
 }
@@ -402,14 +424,14 @@ function fields() {
     return { label: r.label, n: 100 * k / s.length, text: `${k} av ${s.length}` }; });
   const two = rows.slice(0, 2);
   main.innerHTML = `<div class="top"><div class="wrap"><h1>${Math.round(100 * (two[0].n + two[1].n) / all.length)} % av studiene kommer fra ${two[0].label.toLowerCase()} eller ${two[1].label.toLowerCase()}</h1>
-      <p>Her ser du hvilke fag forskningen bak vurderingene kommer fra. Tallene gjelder ${num(all.length)} studier og tiltak foreslått i 2026.</p></div></div>
+      <p>Her ser du hvilke fag forskningen bak vurderingene kommer fra. Tallene gjelder ${num(all.length)} studier og tiltak foreslått siden oktober 2025.</p></div></div>
     <section class="wrap"><div class="two"><div><h2>Studier etter fagfelt</h2>${bars(rows)}</div>
       <div><h2>Slik leser du tallene</h2>
         <p>Hver studie har ett hovedfelt, satt av KI-modellen ut fra tidsskrift og tema. Mange studier kunne stått i flere. En økonomisk studie av skolen står for eksempel under økonomi.</p>
         <p>Tallene viser forskningen søkene fant, ikke all forskning som finnes. ${num(without)} av ${num(rated.length)} vurderbare tiltak har ingen studie i det hele tatt. Studier som bare er beslektet med tiltaket, er også med.</p>
         <p>En studie telles én gang i hver gruppe, men kan stå i flere grupper. Når en gruppe har få studier, kan én studie endre bildet mye.</p></div></div></section>
     <section class="wrap"><h2>Etter saksområde</h2><p>Saksområdet er komiteen som fikk forslaget.</p><div class="fieldgrid">${committees.map(x => fieldCard(esc(x.c), x.list)).join("")}</div></section>
-    <section class="wrap"><h2>Etter parti</h2><p>Forskjellene mellom partiene følger mest av hvilke saker de fremmer forslag om, og hvor mange forslag de har.</p><div class="fieldgrid">${LEFT_TO_RIGHT.map(id => fieldCard(`${dot(id)}<a href="#party-${id}">${esc(partyName(id))}</a>`, ofParty(id))).join("")}</div></section>
+    <section class="wrap"><h2>Etter parti</h2><p>Forskjellene mellom partiene følger mest av hvilke saker de fremmer forslag om, og hvor mange forslag de har. Regjeringens forslag står for seg.</p><div class="fieldgrid">${fieldCard(`<a href="#government">Regjeringen</a>`, proposals.filter(isGov))}${LEFT_TO_RIGHT.map(id => fieldCard(`${dot(id)}<a href="#party-${id}">${esc(partyName(id))}</a>`, ofParty(id))).join("")}</div></section>
     <section class="wrap"><h2>Randomiserte studier og kvasieksperimenter i hvert felt</h2><p>Antall studier på nivå 1 eller 2 i <a href="#method">evidenshierarkiet</a>.</p><div style="max-width:760px">${bars(strong, 100)}</div></section>`;
 }
 
@@ -419,18 +441,19 @@ function method() {
     ["Taler imot", "De fleste relevante studiene finner ingen virkning eller det motsatte, med nok presisjon til å utelukke en nyttig virkning."],
     ["For lite forskning", "Søkene fant ingen studie som tester tiltaket, eller noe som ligner nok, mot dette målet. Det betyr ikke at tiltaket ikke virker."]];
   const reasons = [["Prosess", REASON.process], ["Uten virkemiddel", REASON["no instrument"]], ["Administrativt", REASON.administrative], ["Verdispørsmål", REASON.normative]];
-  const coverage = [["Representantforslag (Dokument 8)", "Hentet", "To siste sesjoner. Bare forslag fra 2026 blir vurdert."],
-    ["Regjeringens forslag og meldinger", "Ikke ennå", "Finnes i Stortingets data"],
+  const coverage = [["Representantforslag (Dokument 8)", "Hentet", "Alle siden oktober 2025"],
+    ["Regjeringens lovforslag og andre proposisjoner", "Hentet", "Alle siden oktober 2025, uten budsjettsakene"],
+    ["Statsbudsjettet og stortingsmeldinger", "Ikke ennå", "Budsjettsakene har flere hundre bevilgninger som ikke lett kan leses som enkelttiltak"],
     ["Stemmegivning", "Ikke ennå", "Skal inn i partiets score"],
     ["Partiprogram", "Ikke ennå", "Skal inn i partiets score"],
     ["Nyhetsmedier", "Ikke ennå", "Skal vises på profilene, men holdes utenfor scoren"]];
   const checks = [["Stikkprøver av vurderingene", "Ikke gjennomført ennå."],
     ["Bytte om partinavn og se om vurderingene endrer seg", "Ikke startet."]];
   const used = Object.values(sources), changed = measuresOf(proposals).filter(m => m.assessment && assessments[m.assessment].before && assessments[m.assessment].before !== m.direction);
-  const lost = changed.filter(m => m.direction === "Too little evidence"), t = tally(proposals);
+  const lost = changed.filter(m => m.direction === "Too little evidence");
   const levelCount = l => proposals.flatMap(p => p.measures).filter(m => isRated(m) && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === l).length;
   const byCommittee = {};
-  for (const p of proposals) for (const m of p.measures) if (m.status !== "outside") {
+  for (const p of proposals) for (const m of p.measures) {
     const c = byCommittee[p.committee || "Ingen komité ennå"] ||= { all: 0, done: 0, rated: 0 };
     c.all++; c.done += m.status !== "waiting"; c.rated += isRated(m);
   }
@@ -439,7 +462,10 @@ function method() {
     <section class="wrap"><h2>En KI-modell har gjort vurderingene</h2>
       <p>Claude, en språkmodell fra Anthropic, har vurdert alle tiltakene. Ingen mennesker har kontrollert dem. Bruk dem som et første utkast, ikke som en dom over en politiker eller et parti.</p>
       <p>Modellen søkte i forskningsdatabasen OpenAlex og på nettet, og leste sammendrag av studiene, ikke hele artikler. Relevante studier kan mangle, særlig norske rapporter som ikke ligger i slike databaser. For mange tiltak ble det bare gjort ett eller to søk. «For lite forskning» er derfor det mest usikre svaret.</p>
-      <p>Navn og partier var fjernet fra tekstene under vurderingen. Modellen kan likevel ha kjent igjen noen av forslagene, og hadde sett enkelte av dem med navn tidligere.</p></section>
+      <p>Navn og partier var fjernet fra representantforslagene under vurderingen. Modellen kan likevel ha kjent igjen noen av forslagene, og hadde sett enkelte av dem med navn tidligere.</p></section>
+    <section class="wrap" id="government-method"><h2>Regjeringens forslag deles opp av KI-modellen</h2>
+      <p>Representantforslag har ferdige, nummererte punkter. Regjeringens proposisjoner har ikke det. Modellen har derfor skrevet ned de viktigste endringene i hver proposisjon med egne, nøytrale ord, høyst fem per forslag. Den brukte sammendraget fra regjeringen og, der den finnes, komiteens innstilling. Den har ikke lest hele proposisjonene.</p>
+      <p>Tiltakene vurderes etter de samme reglene, men avsenderen kunne ikke skjules. Forslagene teller for regjeringen og statsråden som leder departementet nå, ikke for Arbeiderpartiets score. Listen kommer fra regjeringens egen oversikt over proposisjoner.</p></section>
     <section class="wrap"><h2>Fire mulige svar</h2><dl>${defs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
       <p style="margin-top:20px">Kunnskapsgrunnlaget (sterkt, middels, svakt) bygger på studienes design og hvor samstemte de er. Overførbarheten (god, delvis, svak) sier om de passer for Norge og for tiltaket slik det er skrevet.</p></section>
     <section class="wrap" id="hierarchy"><h2>Evidenshierarkiet: randomiserte studier øverst</h2>
@@ -449,28 +475,28 @@ function method() {
       <ul><li>Støtter, Blandet og Taler imot krever minst én studie på nivå 1 til 3. Beskrivende studier eller uklart design er ikke nok alene.</li>
       <li>Når studiene er uenige, veier de på nivå 1 og 2 mest.</li>
       <li>Sterkt kunnskapsgrunnlag krever randomiserte studier, eller flere studier på nivå 2.</li></ul>
-      <p>Reglene ble skrevet før studiene ble plassert. De endret svaret for ${plural(changed.length, "tiltak")}: ${num(lost.length)} gikk til For lite forskning og ${num(changed.length - lost.length)} fra Støtter til Blandet. Ingen fikk et mer positivt svar.</p>
-      <p>Mange tiltak, som skatter, store reformer og vern av natur, kan sjelden prøves med loddtrekning. At randomiserte studier mangler, betyr derfor ikke at tiltaket er dårlig. Av de ${num(t.n["Too little evidence"])} tiltakene med for lite forskning har ${num(lost.length)} studier av selve spørsmålet, men med for svakt eller uklart design.</p>
+      <p>Reglene ble skrevet før studiene ble plassert. Hierarkiet kom etter at de første 640 tiltakene var vurdert, og endret svaret for ${num(changed.length)} av dem: ${num(lost.length)} gikk til For lite forskning og ${num(changed.length - lost.length)} fra Støtter til Blandet. Ingen fikk et mer positivt svar. Tiltakene som er vurdert senere, fulgte reglene fra starten.</p>
+      <p>Mange tiltak, som skatter, store reformer og vern av natur, kan sjelden prøves med loddtrekning. At randomiserte studier mangler, betyr derfor ikke at tiltaket er dårlig. Noen tiltak med for lite forskning har studier av selve spørsmålet, men med for svakt eller uklart design. Det står da på tiltaket.</p>
       <p>Nivået er satt av en KI-modell ut fra sammendragene, og fra artikkelen selv for noen få studier. Det sier ikke hvor godt hver studie er gjennomført.</p></section>
     <section class="wrap" id="references"><h2>Alle referansene er slått opp på nytt</h2>
-      <p>I en egen kontroll ble hver av de ${num(used.length)} referansene sjekket mot bibliografiske registre, og sammendraget ble lest på nytt mot det vurderingen sier om studien. KI-modellen gjorde også denne kontrollen.</p>
+      <p>I en egen kontroll ble hver av de ${num(used.length)} referansene sjekket mot bibliografiske registre, og sammendraget ble lest på nytt mot det vurderingen sier om studien. KI-modellen gjorde også denne kontrollen, først for 246 referanser og så for de nye som kom med regjeringens forslag og høsten 2025.</p>
       <dl><dt>Finnes studien?</dt><dd>Ja, for alle. ${num(used.filter(s => s.verified_in !== "OpenAlex").length)} står i både Crossref og OpenAlex, ${num(used.filter(s => s.verified_in === "OpenAlex").length)} bare i OpenAlex.</dd>
       <dt>Stemmer opplysningene?</dt><dd>${num(used.filter(s => s.check === "corrected").length)} referanser ble rettet, for eksempel med riktig år, undertittel, utgiver eller design. Ingen ble fjernet.</dd>
       <dt>Handler den om det vi sier?</dt><dd>${num(Object.values(assessments).filter(a => a.check).length)} begrunnelser ble rettet. To av dem fikk nytt svar, fra For lite forskning til Blandet, fordi kontrollen fant resultater som manglet første gang.</dd>
-      <dt>Er studien rettet?</dt><dd>${num(used.filter(s => s.correction).length)} studier har en publisert rettelse. Den er lenket under referansen. Vi fant ut hva to av dem gjelder, og de endrer ikke resultatene. Ingen studier var markert som trukket tilbake.</dd></dl>
+      <dt>Er studien rettet?</dt><dd>${num(used.filter(s => s.correction).length)} studier har en publisert rettelse. Den er lenket under referansen. Vi fant ut hva tre av dem gjelder, og de endrer ikke resultatene. Ingen studier var markert som trukket tilbake.</dd></dl>
       <p style="margin-top:20px">Lenkene bruker DOI-adressen som registrene oppgir. Vi har ikke åpnet hver enkelt. For én studie, Milligan-Saville mfl. (2017), er resultatet hentet fra en nyhetsartikkel om studien, ikke fra studien selv.</p></section>
     <section class="wrap"><h2>Scoren er andelen tiltak med støtte</h2>
       <p>Scoren er antall tiltak der forskningen støtter, delt på alle tiltak som kan vurderes. Blandede funn og for lite forskning teller altså ikke som støtte. Studienes styrke påvirker ikke scoren, men vises på hvert tiltak.</p>
-      <p>En politiker får score fra egne forslag. Partiets score bygger på alle forslag fra partiets representanter. Prosent vises først ved ${MIN_RATED} vurderbare tiltak, en foreløpig grense. Forslag med flere forslagsstillere teller likt for alle.</p></section>
+      <p>En representant får score fra egne forslag, og en statsråd fra forslagene til departementet sitt. Partiets score bygger på alle forslag fra partiets representanter. Prosent vises først ved ${MIN_RATED} vurderbare tiltak, en foreløpig grense. Forslag med flere forslagsstillere teller likt for alle.</p></section>
     <section class="wrap" id="index-method"><h2>Evidensindeksen veier støtte etter studienes design</h2>
       <p>Hvert vurderbart tiltak får poeng. <a href="#index">Indeksen</a> er gjennomsnittet, ganget med 100.</p>
       <dl><dt>Støtter</dt><dd>1 poeng når beste studie er på nivå 1, 0,8 på nivå 2 og 0,6 på nivå 3.</dd>
       <dt>Blandet</dt><dd>Halvparten: 0,5, 0,4 eller 0,3 poeng.</dd>
       <dt>For lite forskning</dt><dd>0 poeng.</dd>
       <dt>Taler imot</dt><dd>0 poeng. Indeksen måler støtte, så den skiller ikke mellom manglende forskning og forskning som taler imot. Antallet vises alltid for seg.</dd></dl>
-      <p style="margin-top:20px">Hovedtallet gjelder forslag fra de siste ${index.weeks} ukene, og kurven de siste ${index.trend_weeks}. En uke regnes ut først når alle tiltak fram til da er vurdert, og bare når vinduet har minst 30 vurderbare tiltak i 10 forslag. Partier og saksområder trenger ${index.min_group} vurderbare tiltak.</p>
+      <p style="margin-top:20px">Hovedtallet gjelder alle forslag siden ${monthYear(index.from)}, fra både representanter og regjering, og kurven de siste ${index.trend_weeks}. En uke regnes ut først når alle tiltak fram til da er vurdert, og bare når vinduet har minst 30 vurderbare tiltak i 10 forslag. Partier og saksområder trenger ${index.min_group} vurderbare tiltak.</p>
       <p>Usikkerheten er regnet ut ved å trekke hele forslag på nytt 2 000 ganger. Den viser hvor mye tallet avhenger av hvilke forslag som er med, ikke om KI-vurderingene er riktige.</p>
-      <p>Nye forslag hentes og vurderes hver mandag, og så regnes indeksen ut på nytt. Formelen er metodeversjon ${index.version} og ble skrevet før indeksen ble regnet ut, men etter at vurderingene var kjent. Hver ukes første verdi lagres med versjon og dato. Slik kan endrede vurderinger skilles fra endret politikk.</p></section>
+      <p>Nye forslag hentes og vurderes hver mandag, og så regnes indeksen ut på nytt. Formelen er metodeversjon ${index.version} og ble skrevet før indeksen ble regnet ut, men etter at de første vurderingene var kjent. Versjon 1 gjaldt bare representantforslag fra 2026 og ga 14 av 100. Versjon 2 tok med regjeringens forslag og hele stortingsperioden. Poengene er de samme. Hver ukes første verdi lagres med versjon og dato. Slik kan endrede vurderinger skilles fra endret politikk.</p></section>
     <section class="wrap"><h2>Noen tiltak kan ikke vurderes</h2><p>De teller verken for eller mot forslagsstilleren.</p><dl>${reasons.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>
     <section class="wrap"><h2>Reglene er tilpasset flere områder</h2>
       <p>Reglene ble først prøvd på helse. For andre områder gjelder også dette:</p>
@@ -489,7 +515,7 @@ function route(focus) {
   const hash = decodeURIComponent(location.hash.slice(1)), cut = hash.indexOf("-");
   const [view, id] = cut < 0 ? [hash, ""] : [hash.slice(0, cut), hash.slice(cut + 1)];
   if (view === "main") return;
-  ({ "": home, home, about: home, politicians, index: indexPage, fields, proposals: proposalList, method, person, party, proposal }[view] || missing)(id);
+  ({ "": home, home, about: home, politicians, government, index: indexPage, fields, proposals: proposalList, method, person, party, proposal }[view] || missing)(id);
   const section = { person: "politicians", party: "politicians", proposal: "proposals" }[view] || view;
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   if (focus && view !== "about") { scrollTo(0, 0); main.focus({ preventScroll: true }); }
@@ -497,7 +523,7 @@ function route(focus) {
 
 addEventListener("hashchange", () => route(true));
 addEventListener("claude:export", e => {
-  if (document.getElementById("plist")) e.detail.setRows("#plist", matches.map(p => ({ Title: p.title, Date: p.date, Reference: p.reference, Proposers: p.proposers.map(x => `${x.name} (${x.party})`).join(", "), Measures: p.measures.map(m => m.text).join(" | ") })));
+  if (document.getElementById("plist")) e.detail.setRows("#plist", matches.map(p => ({ Title: p.title, Date: p.date, Reference: p.reference, Proposers: isGov(p) ? `Regjeringen, ${p.ministry}` : p.proposers.map(x => `${x.name} (${x.party})`).join(", "), Measures: p.measures.map(m => m.text).join(" | ") })));
 });
 
 (async () => {
@@ -512,8 +538,9 @@ addEventListener("claude:export", e => {
   byId = Object.fromEntries(proposals.map(p => [p.id, p]));
   personBySlug = Object.fromEntries(people.map(p => [p.slug, Object.assign(p, { proposals: [] })]));
   for (const p of proposals) {
-    p.search = [p.title, p.reference, ...p.proposers.map(x => x.name), ...p.measures.map(m => m.text)].join(" ").toLowerCase();
+    p.search = [p.title, p.reference, isGov(p) ? `regjeringen ${p.ministry}` : "", ...p.proposers.map(x => x.name), ...p.measures.map(m => m.text)].join(" ").toLowerCase();
     for (const x of p.proposers) if (x.slug) personBySlug[x.slug].proposals.push(p);
+    for (const x of p.ministers || []) personBySlug[x].proposals.push(p);
   }
   document.getElementById("collected").textContent = `Hentet ${day(meta.collected.slice(0, 10))}.${meta.failed_texts ? ` ${plural(meta.failed_texts, "tekst", "tekster")} kunne ikke hentes.` : ""}`;
   route(false);

@@ -2,8 +2,8 @@
 suppressPackageStartupMessages({library(testthat); library(dplyr); library(purrr)})
 source("../index.R", encoding = "UTF-8")
 
-row <- \(id, date, direction, level = 1, status = "assessed", party = "A") {
-  tibble(id = id, date = date, committee = "K", parties = list(party), status, direction, level)
+row <- \(id, date, direction, level = 1, status = "assessed", party = "A", sender = "representatives") {
+  tibble(id = id, date = date, committee = "K", parties = list(party), sender, status, direction, level)
 }
 
 test_that("points follow the direction and the best design", {

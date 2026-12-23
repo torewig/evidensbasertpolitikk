@@ -1,7 +1,8 @@
 # The evidence index. build.R sources this file; the rule is explained on the Method page.
 # Raise INDEX_VERSION when the points, windows or thresholds change.
-INDEX_VERSION <- 1L
-HEADLINE_WEEKS <- 52
+# Version 1 covered representatives only, over the last 52 weeks. Version 2 adds the
+# government's bills and covers the whole parliamentary term.
+INDEX_VERSION <- 2L
 TREND_WEEKS <- 12
 MIN_MEASURES <- 30
 MIN_PROPOSALS <- 10
@@ -35,7 +36,7 @@ summarise_index <- function(rated) {
 
 last_sunday <- function(date) date - as.integer(format(date, "%u")) %% 7
 
-# measures: one row per measure with id, date, committee, parties (list), status, direction, level
+# measures: one row per measure with id, date, sender, committee, parties (list), status, direction, level
 evidence_index <- function(measures, collected, rated_from) {
   measures <- measures |> mutate(date = as.Date(date)) |> filter(status != "outside")
   rated <- measures |> filter(status == "assessed") |> mutate(points = evidence_points(direction, level))
@@ -45,7 +46,7 @@ evidence_index <- function(measures, collected, rated_from) {
   if (length(waiting)) week <- min(week, last_sunday(min(waiting) - 1))
   window <- function(end, weeks) rated |> filter(date > end - 7 * weeks, date <= end)
 
-  current <- window(week, HEADLINE_WEEKS)
+  current <- rated |> filter(date >= as.Date(rated_from), date <= week)
   first_week <- last_sunday(as.Date(rated_from) + 7 * TREND_WEEKS + 5)
   ends <- if (first_week <= week) as.list(seq(first_week, week, by = 7)) else list()
   trend <- ends |>
@@ -63,8 +64,9 @@ evidence_index <- function(measures, collected, rated_from) {
         tibble(measures = nrow(d), proposals = n_distinct(d$id))) |>
       ungroup()
   }
-  list(version = INDEX_VERSION, week = format(week), weeks = HEADLINE_WEEKS, trend_weeks = TREND_WEEKS,
+  list(version = INDEX_VERSION, week = format(week), from = rated_from, trend_weeks = TREND_WEEKS,
        min_group = MIN_GROUP, headline = summarise_index(current), trend = trend,
+       senders = groups(current, "sender"),
        committees = groups(current, "committee"),
        parties = groups(current |> tidyr::unnest_longer(parties), "parties"))
 }

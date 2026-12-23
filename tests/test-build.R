@@ -5,10 +5,20 @@ read <- \(name) read_json(file.path(site, "data", name))
 con <- DBI::dbConnect(RSQLite::SQLite(), file.path(Sys.getenv("STORTING_DATA", "../collector/data"), "storting.sqlite"))
 count <- \(sql) DBI::dbGetQuery(con, sql)[[1]]
 proposals <- read("proposals.json"); people <- read("people.json")
+representatives <- Filter(\(p) p$sender == "representatives", proposals)
 
 test_that("every proposal and measure reaches the site once", {
-  expect_length(proposals, count("SELECT COUNT(DISTINCT publication_id) FROM proposals"))
-  expect_equal(sum(lengths(lapply(proposals, `[[`, "measures"))), count("SELECT COUNT(*) FROM measures"))
+  expect_length(representatives, count("SELECT COUNT(DISTINCT publication_id) FROM proposals"))
+  expect_equal(sum(lengths(lapply(representatives, `[[`, "measures"))), count("SELECT COUNT(*) FROM measures"))
+})
+test_that("every government bill outside the budget reaches the site with a ministry and measures", {
+  bills <- Filter(\(p) p$sender == "government", proposals)
+  expect_setequal(vapply(bills, `[[`, "", "id"), DBI::dbGetQuery(con, "SELECT publication_id FROM bills WHERE is_budget = 0")[[1]])
+  slugs <- vapply(people, `[[`, "", "slug")
+  for (p in bills) {
+    expect_true(nzchar(p$ministry) && length(p$ministers) > 0 && all(unlist(p$ministers) %in% slugs), info = p$id)
+    expect_true(length(p$measures) %in% 1:5, info = p$id)
+  }
 })
 test_that("proposals per person match the database", {
   db <- DBI::dbGetQuery(con, "SELECT p.person_id, COUNT(DISTINCT o.publication_id) n FROM proposers p
