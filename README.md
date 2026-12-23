@@ -48,7 +48,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 
 ## Vurderingene
 
-- Claude, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier. Ingen mennesker har kontrollert dem.
+- Claude, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier.
 - Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
 - Alle 360 referanser ble kontrollert 23.12.2026, 359 mot Crossref og OpenAlex og én rapport hos oppdragsgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
