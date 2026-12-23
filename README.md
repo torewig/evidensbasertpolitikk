@@ -1,1 +1,57 @@
-# evidensbasertpolitikk
+# Evidensbasert politikk
+
+Et statisk nettsted bygget i R fra Stortingets åpne data. Nettstedet trenger verken serverkode eller database.
+
+## Kjøre
+
+    ./update.sh              # henter nye forslag og bygger site/ på nytt
+    Rscript build.R          # bygger bare på nytt
+
+Krever R 4.3 eller nyere med dplyr, purrr, stringr, httr2, xml2, DBI, RSQLite og jsonlite.
+Pek en webserver mot `site/`. For å prøve lokalt:
+
+    Rscript -e 'servr::httd("site")'
+
+`index.html` virker ikke hvis den åpnes direkte, fordi nettlesere blokkerer datafilene.
+
+## Daglig oppdatering på GitHub
+
+`.github/workflows/update.yml` henter nye forslag hver morgen, bygger og tester nettstedet og legger det ut med GitHub Pages.
+Det skjer også når `main` endres, men da uten ny henting. Databasen lagres i repoet når det har kommet nye forslag.
+Pages må være slått på under Settings, Pages, med «GitHub Actions» som kilde.
+
+## Daglig oppdatering på egen server
+
+    15 6 * * * /sti/til/tracker/update.sh
+
+`update.sh` henter nye forslag, men vurderer dem ikke. De vises som «Venter på vurdering» til noen legger inn vurderinger.
+Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
+
+## Mapper
+
+| Sti | Innhold |
+| --- | --- |
+| `collector/` | henter forslag fra Stortinget til en SQLite-database |
+| `build.R` | gjør database og vurderinger om til `site/data/*.json` |
+| `web/` | side, stil og skript, kopieres til `site/` |
+| `ratings/ai-ratings.csv` | ett svar per tiltak: vurdert eller ikke, mål, vurdering, overførbarhet |
+| `ratings/ai-assessments.csv` | retning, styrke, begrunnelse og kilder for hver vurdering |
+| `ratings/sources.csv` | forfatter, år, tittel og tidsskrift for kildene |
+| `site/` | det ferdige nettstedet, lages av `build.R` |
+
+`STORTING_DATA`, `SITE_DIR`, `RATINGS_DIR` og `RATED_FROM` overstyrer standardvalgene.
+
+## Vurderingene
+
+- Claude, en KI-modell, har vurdert alle 1212 tiltak fra 2026 ut fra sammendrag av studier. Ingen mennesker har kontrollert dem.
+- Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
+- Prosent vises fra 10 vurderbare tiltak (`MIN_RATED` i `web/app.js`).
+
+## Kjente begrensninger
+
+- Bare representantforslag. Regjeringens forslag, stemmegivning, partiprogram og nyheter mangler.
+- Forslag fra 2025 vises, men er ikke vurdert.
+- Bare sittende representanter og statsråder har egne sider. Varamedlemmer står med navn på forslagene.
+- Dokument 8:214 S er datert 2025 i kilden. `build.R` retter årstallet, og siden sier fra om det.
+
+Skrift: Schibsted Grotesk, SIL Open Font License (`web/fonts/OFL.txt`).

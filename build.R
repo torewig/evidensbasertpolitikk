@@ -1,0 +1,140 @@
+# Builds the website from the collector's database.
+# Usage: Rscript build.R
+suppressPackageStartupMessages({
+  library(dplyr); library(purrr); library(stringr); library(DBI); library(jsonlite)
+})
+# Scheduled jobs often start without a UTF-8 locale
+invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
+
+here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
+data_dir <- Sys.getenv("STORTING_DATA", file.path(here, "collector", "data"))
+site_dir <- Sys.getenv("SITE_DIR", file.path(here, "site"))
+ratings_dir <- Sys.getenv("RATINGS_DIR", file.path(here, "ratings"))
+# Only proposals submitted from this date are rated
+rated_from <- Sys.getenv("RATED_FROM", "2026-01-01")
+
+months <- c("januar", "februar", "mars", "april", "mai", "juni", "juli",
+            "august", "september", "oktober", "november", "desember")
+parse_date <- function(x) {
+  m <- str_match(x, "(\\d{1,2})\\. (\\w+) (\\d{4})")
+  if_else(is.na(m[, 1]), NA_character_,
+          sprintf("%s-%02d-%02d", m[, 4], match(m[, 3], months), as.integer(m[, 2])))
+}
+tidy_title <- function(x) {
+  x |>
+    str_remove("\\s*\\((Lov|S)-delen\\)") |>
+    str_remove("^Representantforslag (om|fr\u00e5|fra) ") |>
+    str_remove("\\.$") |>
+    (\(s) str_c(str_to_upper(str_sub(s, 1, 1)), str_sub(s, 2)))()
+}
+# Page addresses only allow ASCII letters, digits and hyphens
+slug <- function(x) str_replace_all(x, c("\u00c5" = "AA", "\u00c6" = "AE", "\u00d8" = "OE", "[^A-Za-z0-9-]" = "-"))
+write_records <- function(data, name) {
+  rows <- map_chr(transpose(data), \(r) toJSON(r, auto_unbox = TRUE, null = "null", na = "null"))
+  writeLines(str_c("[\n", str_c(rows, collapse = ",\n"), "\n]"),
+             file.path(site_dir, "data", name), useBytes = TRUE)
+}
+read_ratings <- function(name, sep) {
+  lines <- readLines(file.path(ratings_dir, name), encoding = "UTF-8", warn = FALSE) |>
+    str_remove("^\ufeff")
+  read.csv(text = lines, sep = sep, colClasses = "character", na.strings = "") |> as_tibble()
+}
+
+con <- dbConnect(RSQLite::SQLite(), file.path(data_dir, "storting.sqlite"))
+tables <- c("people", "proposals", "proposers", "topics", "proposal_text", "measures", "runs") |>
+  set_names() |>
+  map(\(t) as_tibble(dbReadTable(con, t)))
+dbDisconnect(con)
+
+# People stay in the database after they leave; only show those seen in the latest run
+people <- tables$people |>
+  filter(last_seen == max(last_seen)) |>
+  mutate(slug = slug(person_id))
+stopifnot(!anyDuplicated(people$slug))
+
+cases <- tables$proposals |>
+  filter(!is.na(publication_id)) |>
+  arrange(publication_id, proposal_id)
+topics <- tables$topics |> inner_join(cases |> select(proposal_id, publication_id), by = "proposal_id")
+main_topics <- topics |> filter(is_main == 1) |> distinct(publication_id, topic)
+proposers <- tables$proposers |>
+  inner_join(cases |> select(proposal_id, publication_id), by = "proposal_id") |>
+  distinct(publication_id, name, .keep_all = TRUE) |>
+  left_join(people |> select(person_id, slug), by = "person_id")
+measures <- tables$measures |> semi_join(cases, by = "publication_id") |> arrange(publication_id, measure_no)
+
+ratings <- read_ratings("ai-ratings.csv", ",") |> mutate(measure_no = as.integer(measure_no))
+assessments <- read_ratings("ai-assessments.csv", ",")
+sources <- read_ratings("sources.csv", ",")
+cited <- str_split(na.omit(assessments$dois), " ") |> unlist() |> unique()
+stopifnot(
+  !anyDuplicated(ratings[c("publication_id", "measure_no")]),
+  !anyDuplicated(assessments$assessment),
+  nrow(anti_join(ratings, measures, by = c("publication_id", "measure_no"))) == 0,
+  all(ratings$outcome %in% c("assessed", "not ratable")),
+  all(ratings$assessment[ratings$outcome == "assessed"] %in% assessments$assessment),
+  !anyNA(ratings$reason_not_ratable[ratings$outcome == "not ratable"]),
+  all(assessments$direction %in% c("Supports", "Mixed", "Contradicts", "Too little evidence")),
+  # A direction needs both a strength and at least one source
+  !anyNA(assessments$strength[assessments$direction != "Too little evidence"]),
+  !anyNA(assessments$dois[assessments$direction != "Too little evidence"]),
+  all(cited %in% sources$doi)
+)
+
+measure_records <- function(id, in_scope) {
+  measures |> filter(publication_id == id) |>
+    left_join(ratings, by = c("publication_id", "measure_no")) |>
+    left_join(assessments |> select(assessment, direction), by = "assessment") |>
+    pmap(\(measure_no, kind, measure, outcome, reason_not_ratable, aim, assessment,
+           transferability, direction, ...) {
+      out <- list(no = measure_no, kind = kind, text = measure,
+                  status = if (!in_scope) "outside" else if (is.na(outcome)) "waiting" else outcome)
+      if (out$status == "assessed") {
+        out <- c(out, list(aim = aim, assessment = assessment, direction = direction,
+                           transferability = transferability))
+      }
+      if (out$status == "not ratable") out$reason <- reason_not_ratable
+      out
+    })
+}
+
+proposals <- cases |>
+  distinct(publication_id, .keep_all = TRUE) |>
+  left_join(tables$proposal_text |> select(publication_id, submitted_text), by = "publication_id") |>
+  transmute(
+    id = publication_id, case = proposal_id, title = tidy_title(short_title), reference,
+    session = submitted_session, date = parse_date(submitted_text), committee,
+    state = recode(as.character(status), "1" = "decided", "2" = "in committee", "3" = "received",
+                   "5" = "withdrawn", .default = "unknown"),
+    topics = map(publication_id, \(i) as.list(main_topics$topic[main_topics$publication_id == i])),
+    proposers = map(publication_id, \(i) proposers |> filter(publication_id == i) |>
+                      transmute(name, party = party_id, slug) |> transpose())
+  ) |>
+  # A date before the session opened is a wrong year in the source document
+  mutate(date_fixed = date < str_c(str_sub(session, 1, 4), "-09-01"),
+         date = if_else(date_fixed, str_c(as.integer(str_sub(date, 1, 4)) + 1L, str_sub(date, 5)), date),
+         measures = map2(id, date >= rated_from, measure_records)) |>
+  arrange(desc(date), desc(id))
+stopifnot(!anyDuplicated(proposals$id), !anyNA(proposals$date))
+
+dir.create(file.path(site_dir, "data"), recursive = TRUE, showWarnings = FALSE)
+invisible(file.copy(list.files(file.path(here, "web"), full.names = TRUE), site_dir,
+                    recursive = TRUE, overwrite = TRUE))
+
+write_records(proposals, "proposals.json")
+write_records(people |> transmute(slug, first = first_name, last = last_name, party = party_id,
+                                  county, role, title), "people.json")
+write_records(tables$proposal_text |> semi_join(cases, by = "publication_id") |>
+                transmute(id = publication_id, text = reasoning), "reasoning.json")
+write_records(assessments |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
+                select(id = assessment, direction, strength, basis, dois), "assessments.json")
+write_records(sources, "sources.json")
+# Files written by earlier versions of this script
+invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", full.names = TRUE)))
+
+last_run <- tables$runs |> slice_max(finished, n = 1, with_ties = FALSE)
+meta <- list(collected = last_run$finished, failed_texts = last_run$failed_texts,
+             people_seen = max(tables$people$last_seen), rated_from = rated_from)
+writeLines(toJSON(meta, auto_unbox = TRUE), file.path(site_dir, "data", "meta.json"))
+message(str_glue("{nrow(proposals)} proposals, {nrow(measures)} measures, {nrow(people)} people, ",
+                 "{nrow(ratings)} measures assessed"))

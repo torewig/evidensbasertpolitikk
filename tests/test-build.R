@@ -1,0 +1,36 @@
+# Run from this folder after a build: Rscript test-build.R
+library(testthat); library(jsonlite)
+site <- Sys.getenv("SITE_DIR", "../site")
+read <- \(name) read_json(file.path(site, "data", name))
+con <- DBI::dbConnect(RSQLite::SQLite(), file.path(Sys.getenv("STORTING_DATA", "../collector/data"), "storting.sqlite"))
+count <- \(sql) DBI::dbGetQuery(con, sql)[[1]]
+proposals <- read("proposals.json"); people <- read("people.json")
+
+test_that("every proposal and measure reaches the site once", {
+  expect_length(proposals, count("SELECT COUNT(DISTINCT publication_id) FROM proposals"))
+  expect_equal(sum(lengths(lapply(proposals, `[[`, "measures"))), count("SELECT COUNT(*) FROM measures"))
+})
+test_that("proposals per person match the database", {
+  db <- DBI::dbGetQuery(con, "SELECT p.person_id, COUNT(DISTINCT o.publication_id) n FROM proposers p
+    JOIN proposals o USING (proposal_id) JOIN people q USING (person_id) GROUP BY 1")
+  slugs <- unlist(lapply(proposals, \(p) lapply(p$proposers, `[[`, "slug")))
+  expect_equal(sort(as.integer(table(slugs))), sort(db$n))
+  expect_true(all(slugs %in% vapply(people, `[[`, "", "slug")))
+})
+test_that("dates fall within the session", {
+  ok <- vapply(proposals, \(p) p$date >= paste0(substr(p$session, 1, 4), "-09-01") &&
+                 p$date <= paste0(substr(p$session, 6, 9), "-09-30"), NA)
+  expect_true(all(ok))
+})
+test_that("only proposals inside the rating period carry ratings", {
+  from <- read("meta.json")$rated_from
+  for (p in proposals) for (m in p$measures) expect_equal(m$status == "outside", p$date < from)
+})
+test_that("every assessed measure has an assessment, and every cited study is listed", {
+  assessments <- read("assessments.json"); ids <- vapply(assessments, `[[`, "", "id")
+  used <- unlist(lapply(proposals, \(p) lapply(p$measures, \(m) if (m$status == "assessed") m$assessment)))
+  expect_true(all(used %in% ids))
+  dois <- unlist(lapply(assessments, `[[`, "dois"))
+  expect_true(all(dois %in% vapply(read("sources.json"), `[[`, "", "doi")))
+})
+DBI::dbDisconnect(con)
