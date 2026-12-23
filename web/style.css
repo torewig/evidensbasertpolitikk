@@ -133,3 +133,6 @@ section .tags+p{margin-top:12px}
 .levels li[data-l="2"]{border-color:color-mix(in srgb,var(--ink) 70%,var(--bg))}.levels li[data-l="3"]{border-color:color-mix(in srgb,var(--ink) 42%,var(--bg))}.levels li[data-l="4"]{border-color:color-mix(in srgb,var(--ink) 20%,var(--bg))}.levels li[data-l="0"]{border-left:10px dotted var(--soft)}
 .levels span,.levels strong{display:block}
 .report{margin:8px 0 0}
+.split{display:flex;gap:2px;height:18px;max-width:760px}.split i{min-width:3px}.splitkey{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.splitkey i{display:inline-block;width:12px;height:12px;margin-right:6px}.split i,.splitkey i{background:#0b6b3a}
+i[data-d=Mixed]{background:#6fa3cf!important}i[data-d=Contradicts]{background:#9c1b2c!important}i[data-d="Too little evidence"]{background:#d5d8dc!important}

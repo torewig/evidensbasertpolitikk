@@ -95,7 +95,7 @@ summarise_index <- function(rated, simulated) {
 
 last_sunday <- function(date) date - as.integer(format(date, "%u")) %% 7
 
-# measures: one row per measure with id, date, sender, committee, parties (list), status,
+# measures: one row per measure with id, date, sender, area, parties (list), status,
 # assessment, direction, level. recheck: the rows of ratings/recheck.csv
 evidence_index <- function(measures, recheck, collected, rated_from) {
   measures <- measures |> mutate(date = as.Date(date)) |> filter(status != "outside")
@@ -134,7 +134,7 @@ evidence_index <- function(measures, recheck, collected, rated_from) {
        min_group = MIN_GROUP, headline = summarise_index(current, simulated), trend = trend,
        sensitivity = sensitivity, recheck = map(error_counts(recheck), as.list),
        senders = groups(current, "sender"),
-       committees = groups(current, "committee"),
+       areas = groups(current, "area"),
        parties = groups(current |> tidyr::unnest_longer(parties), "parties"))
 }
 

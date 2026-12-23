@@ -130,6 +130,15 @@ measure_records <- function(id, in_scope) {
     })
 }
 
+# Policy areas follow the committees. The transport committee has had two names this term.
+area_names <- c(
+  "Arbeids- og sosialkomiteen" = "Arbeid og sosiale saker", "Energi- og milj\u00f8komiteen" = "Energi, klima og milj\u00f8",
+  "Familie- og kulturkomiteen" = "Familie og kultur", "Finanskomiteen" = "Skatt og \u00f8konomi",
+  "Helse- og omsorgskomiteen" = "Helse og omsorg", "Justiskomiteen" = "Justis og innvandring",
+  "Kommunal- og forvaltningskomiteen" = "Kommune og forvaltning", "N\u00e6ringskomiteen" = "N\u00e6ringsliv",
+  "Samferdselskomiteen" = "Samferdsel og kommunikasjon", "Transport- og kommunikasjonskomiteen" = "Samferdsel og kommunikasjon",
+  "Utdannings- og forskningskomiteen" = "Utdanning og forskning", "Utenriks- og forsvarskomiteen" = "Utenriks og forsvar")
+
 proposals <- cases |>
   distinct(publication_id, .keep_all = TRUE) |>
   left_join(tables$proposal_text |> select(publication_id, submitted_text), by = "publication_id") |>
@@ -151,7 +160,8 @@ proposals <- cases |>
     topics = list(list()), proposers = list(list()), ministry, link = na_if(link, ""),
     ministers = map(ministry, \(m) as.list(ministers$slug[ministers$ministry %in% m])), date_fixed = FALSE,
     measures = map(publication_id, measure_records, in_scope = TRUE))) |>
-  arrange(desc(date), desc(id))
+  arrange(desc(date), desc(id)) |>
+  mutate(area = unname(area_names[committee]))
 stopifnot(!anyDuplicated(proposals$id), !anyNA(proposals$date))
 
 dir.create(file.path(site_dir, "data"), recursive = TRUE, showWarnings = FALSE)
@@ -176,7 +186,7 @@ invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", f
 # Evidence index
 last_run <- tables$runs |> slice_max(finished, n = 1, with_ties = FALSE)
 index_measures <- proposals |>
-  transmute(id, date, sender, committee, parties = map(proposers, \(x) unique(map_chr(x, "party", .default = NA_character_))),
+  transmute(id, date, sender, area, parties = map(proposers, \(x) unique(map_chr(x, "party", .default = NA_character_))),
             measure = map(measures, \(m) tibble(status = map_chr(m, "status"),
                                                 direction = map_chr(m, "direction", .default = NA),
                                                 assessment = map_chr(m, "assessment", .default = NA)))) |>

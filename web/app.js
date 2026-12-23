@@ -137,7 +137,7 @@ function home() {
       <p>Dataene starter i oktober 2025. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
       <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap ved Universitetet i Oslo, med Claude.</p>
       <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
-      <p>Indeksen viser hvor sterk støtte forslagene har i forskning. Den er trolig for lav, fordi forskning kan være oversett: Et sannsynlig spenn er ${range(index.headline[0])}. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a></p>
+      <p>Indeksen viser hvor sterk støtte forslagene har i forskning. Den er trolig for lav, fordi forskning kan være oversett: Et sannsynlig spenn er ${range(index.headline[0])}. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a> eller <a href="#areas">hvert saksområde</a></p>
       <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak gjennomgått. ` : `Alle ${num(t.all)} tiltak siden oktober 2025 er gjennomgått. `}En KI-modell har gjort vurderingene, og ingen mennesker har kontrollert dem.</p>
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a><a href="#government">Se regjeringen</a></p></div>
       <div>${seatMap()}</div></div></div>
@@ -230,11 +230,33 @@ function rangeList(rows) {
       <span class="soft">${r.measures} vurderbare tiltak, ${Math.round(100 * r.too_little / r.measures)} % med for lite forskning</span>`
     : `<span></span><span class="n">Ingen verdi</span><span class="soft">${plural(r.measures, "vurderbart tiltak", "vurderbare tiltak")}. Det trengs minst ${index.min_group}.</span>`}</li>`).join("")}</ul><p class="small soft" style="margin-top:10px">Prikken er indeksen. Den mørke streken er intervallet fra klynge-bootstrapping, og den lyse, med tallene i parentes, tar også med mulige feil i vurderingene. Skalaen i figuren går fra 0 til ${max}.</p>`;
 }
+const areaRows = () => [...index.areas].sort((a, b) => (b.index ?? -1) - (a.index ?? -1)).map(r => ({ ...r, label: `<a href="#areas-${encodeURIComponent(r.group)}">${esc(r.group)}</a>` }));
+function areaPage(id) {
+  const rows = areaRows(), pct = (n, t) => Math.round(100 * n / t.rated);
+  const card = r => {
+    const list = proposals.filter(p => p.area === r.group), t = tally(list), n = t.n;
+    const measures = list.flatMap(p => p.measures.filter(m => m.direction && m.direction !== "Too little evidence").map(m => ({ p, m })))
+      .sort((a, b) => Object.keys(DIRECTIONS).indexOf(a.m.direction) - Object.keys(DIRECTIONS).indexOf(b.m.direction));
+    return `<section class="wrap area" id="area-${encodeURIComponent(r.group)}"><h2>${esc(r.group)}</h2>
+      ${hasIndex(r) ? `<p class="score"><b>${Math.round(r.index)} av 100</b>på evidensindeksen, sannsynlig spenn ${range(r)}</p>` : `<p><strong>For få tiltak til en indeks.</strong> Det trengs minst ${index.min_group} som kan vurderes.</p>`}
+      <p>${t.rated ? `${n.Supports} av ${plural(t.rated, "vurderbart tiltak", "vurderbare tiltak")} har støtte i forskning (${pct(n.Supports, t)} %). For ${n["Too little evidence"]} (${pct(n["Too little evidence"], t)} %) er det for lite forskning. ` : ""}${plural(t.unratable, "tiltak")} kan ikke vurderes.</p>
+      ${t.rated ? `<div class="split" role="img" aria-label="${Object.entries(DIRECTIONS).map(([d, l]) => `${l}: ${n[d]}`).join(", ")}">${Object.keys(DIRECTIONS).filter(d => n[d]).map(d => `<i data-d="${d}" style="flex:${n[d]}"></i>`).join("")}</div>
+      <p class="small splitkey">${Object.entries(DIRECTIONS).map(([d, l]) => `<span><i data-d="${d}"></i>${l}: ${n[d]}</span>`).join("")}</p>` : ""}
+      ${measures.length ? `<details><summary>Vis ${plural(measures.length, "tiltak")} der forskningen gir et svar</summary><ul class="list">${measures.map(({ p, m }) => `<li><a href="#proposal-${esc(p.id)}"><b>${tag(m)}${esc(clip(m.text))}</b><span class="meta"><span>${esc(p.title)}</span></span></a></li>`).join("")}</ul></details>` : ""}
+      <p><a class="area-all" data-area="${esc(r.group)}" href="#proposals">Alle ${plural(list.length, "forslag")} på området</a></p></section>`;
+  };
+  main.innerHTML = `<div class="top"><div class="wrap"><h1>Hvor evidensbasert er hvert saksområde?</h1>
+      <p>Regnet ut fra KI-vurderingene av alle forslag siden oktober 2025, fra både representanter og regjering. Saksområdene følger komiteene på Stortinget.</p></div></div>
+    <section class="wrap"><h2>Alle saksområdene</h2>${rangeList(rows)}
+      <p>Områdene står etter indeksen, men spennene overlapper mye. Små forskjeller bør derfor ikke tolkes som at ett område er mer evidensbasert enn et annet. Noen områder er også lettere å forske på enn andre.</p></section>
+    ${rows.map(card).join("")}`;
+  for (const a of main.querySelectorAll(".area-all")) a.addEventListener("click", () => remember("proposals", { area: a.dataset.area }));
+  if (id) document.getElementById("area-" + encodeURIComponent(id))?.scrollIntoView();
+}
 function indexPage() {
   const h = index.headline[0], little = Math.round(100 * h.too_little / h.measures);
   const { missed, wrong } = index.recheck, sum = x => Object.values(x).reduce((a, b) => a + b);
   const missedAll = sum(missed), found = missedAll - missed.stay, checked = missedAll + sum(wrong);
-  const committees = [...index.committees].sort((a, b) => a.group.localeCompare(b.group, "nb")).map(r => ({ ...r, label: esc(r.group) }));
   const names = { representatives: "Stortingsrepresentantene", government: `<a href="#government">Regjeringen</a>` };
   const senders = [...index.senders].reverse().map(r => ({ ...r, label: names[r.group] }));
   const parties = LEFT_TO_RIGHT.map(id => ({ id, r: index.parties.find(r => r.group === id) })).filter(x => x.r)
@@ -254,7 +276,7 @@ function indexPage() {
       <p>For lite forskning gir 0 poeng, fordi støtten ikke er dokumentert. Det betyr ikke at tiltaket er dårlig. Noen ganger betyr det bare at søket ikke fant studien.</p>
       <p>Uten disse tiltakene ville indeksen vært <strong>${Math.round(h.index_known)}</strong>, men da ut fra bare ${num(h.measures - h.too_little)} tiltak. Hvis nivå 1 til 3 i evidenshierarkiet telte likt, ville den vært <strong>${Math.round(h.index_equal)}</strong>.</p></section>
     <section class="wrap"><h2>Representantene og regjeringen</h2>${rangeList(senders)}<p>De to gruppene foreslår ulike typer tiltak, og regjeringen har få som kan vurderes. Forskjellen sier derfor lite om hvem som er mest evidensbasert.</p></section>
-    <section class="wrap"><h2>Etter saksområde</h2>${rangeList(committees)}</section>
+    <section class="wrap"><h2>Etter saksområde</h2>${rangeList(areaRows())}<p><a href="#areas">Se hva som ligger bak tallene for hvert saksområde</a></p></section>
     <section class="wrap"><h2>Etter parti</h2><p>Gjelder bare representantenes egne forslag. Bruk ikke tallene til å rangere partier. Intervallene er brede, og partiene foreslår tiltak på ulike områder. Et tiltak fra flere partier teller hos alle.</p>${rangeList(parties)}</section>
     <section class="wrap"><h2>Hva indeksen ikke måler</h2><p>Den gjelder forslag, ikke vedtatt politikk. Statsbudsjettet og endringer i det er ikke med. Den sier heller ikke om målene er gode. KI-vurderingene bak er ikke kontrollert av mennesker.</p></section>`;
   wireTrend();
@@ -291,16 +313,18 @@ function politicians() {
 let shown = 40, matches = [];
 function proposalList() {
   const committees = [...new Set(proposals.map(p => p.committee).filter(Boolean))].sort((a, b) => a.localeCompare(b, "nb"));
+  const areaNames = [...new Set(proposals.map(p => p.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "nb"));
   filterPage("proposals", `<h1>Forslag</h1><p>Alle representantforslag og regjeringens lovforslag og andre proposisjoner siden oktober 2025, uten budsjettsakene. Trykk på et forslag for å se vurderingen av hvert tiltak, begrunnelsen og studiene.</p>`,
     v => `<label class="wide">Søk i titler, tiltak og navn<input id="pro-q" name="q" type="search" value="${esc(v.q)}" placeholder="for eksempel fastlege" autocomplete="off"></label>
       <label>Avsender<select id="pro-sender" name="sender">${options([["", "Alle"], ["representatives", "Stortingsrepresentanter"], ["government", "Regjeringen"]], v.sender)}</select></label>
       <label>Parti<select id="pro-party" name="party">${options(partyOptions, v.party)}</select></label>
+      <label>Saksområde<select id="pro-area" name="area">${options([["", "Alle saksområder"], ...areaNames.map(c => [c, c])], v.area)}</select></label>
       <label>Komité<select id="pro-committee" name="committee">${options([["", "Alle komiteer"], ...committees.map(c => [c, c]), ["-", "Ingen komité ennå"]], v.committee)}</select></label>
       <label>Forskningen<select id="pro-show" name="show">${options([["", "Alle forslag"], ["Supports", "Støtter minst ett tiltak"], ["Mixed", "Er blandet for minst ett tiltak"], ["Contradicts", "Taler imot minst ett tiltak"], ["Too little evidence", "For lite forskning om minst ett tiltak"], ["randomised", "Randomisert studie bak minst ett tiltak"], ["not ratable", "Har tiltak som ikke kan vurderes"], ["waiting", "Venter på vurdering"]], v.show)}</select></label>`,
     v => {
       const words = (v.q || "").toLowerCase().split(/\s+/).filter(Boolean);
       matches = proposals.filter(p => (!v.party || p.proposers.some(x => x.party === v.party)) &&
-        (!v.sender || p.sender === v.sender) && (!v.committee || (p.committee || "-") === v.committee) &&
+        (!v.sender || p.sender === v.sender) && (!v.area || p.area === v.area) && (!v.committee || (p.committee || "-") === v.committee) &&
         (!v.show || p.measures.some(m => m.status === v.show || m.direction === v.show || (v.show === "randomised" && isRandomised(m)))) &&
         words.every(w => p.search.includes(w)));
       shown = 40;
@@ -558,11 +582,11 @@ function route(focus) {
   const hash = decodeURIComponent(location.hash.slice(1)), cut = hash.indexOf("-");
   const [view, id] = cut < 0 || hash === "index-method" ? [hash === "index-method" ? "method" : hash, ""] : [hash.slice(0, cut), hash.slice(cut + 1)];
   if (view === "main") return;
-  ({ "": home, home, about: home, politicians, government, index: indexPage, fields, proposals: proposalList, method, feedback, person, party, proposal }[view] || missing)(id);
+  ({ "": home, home, about: home, politicians, government, index: indexPage, areas: areaPage, fields, proposals: proposalList, method, feedback, person, party, proposal }[view] || missing)(id);
   if (hash === "index-method") { document.getElementById(hash).scrollIntoView(); focus = false; }
   const section = hash === "index-method" ? "method" : { person: "politicians", party: "politicians", proposal: "proposals" }[view] || view;
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  if (focus && view !== "about") { scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  if (focus && view !== "about" && !(view === "areas" && id)) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
 
 addEventListener("hashchange", () => route(true));
