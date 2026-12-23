@@ -39,6 +39,8 @@ const fullName = p => `${p.first} ${p.last}`;
 const countMeasures = list => list.reduce((n, p) => n + p.measures.length, 0);
 const measuresOf = list => list.flatMap(p => p.measures);
 const isGov = p => p.sender === "government";
+// Sections of the method page that have their own address
+const METHOD_PARTS = ["index-method", "thoroughness", "references", "hierarchy"];
 const isRated = m => m.status === "assessed";
 const get = async name => {
   const r = await fetch(`data/${name}.json`);
@@ -395,7 +397,8 @@ function verdict(m) {
     ${a.dois.length ? `<p class="small srch"><strong>${a.note === "weak" || a.note === "unclear" ? "Studier som ikke er sterke nok alene" : m.direction === "Too little evidence" ? "Beslektede studier" : "Studier vurderingen bygger på"}</strong></p><ul class="src">${a.dois.map(source).join("")}</ul>` : ""}
     ${a.before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.before]}»${a.before === (a.recheck_before || a.direction) ? " med sterkere grunnlag" : ""} da <a href="#method">evidenshierarkiet</a> ble tatt i bruk.</p>` : ""}
     ${a.check === "direction" ? `<p class="small soft">Endret fra «For lite forskning» etter <a href="#method">kontrollen av referansene</a>.</p>` : ""}
-    ${a.recheck_before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.recheck_before]}» etter en <a href="#index-method">ny kontroll med grundigere søk</a>.</p>` : ""}</div>`;
+    ${a.recheck_before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.recheck_before]}» etter en <a href="#index-method">ny kontroll med grundigere søk</a>.</p>` : ""}
+    <p class="small soft"><a href="#thoroughness">Søk</a>: ${a.searches ? `grundig, ${a.searches} nye søk i OpenAlex` : "bare første runde"}.</p></div>`;
 }
 
 const repSenders = p => `<section class="wrap"><h2>${plural(p.proposers.length, "forslagsstiller", "forslagsstillere")}</h2><ul class="chips">${p.proposers.map(x => `<li>${dot(x.party)}${x.slug ? `<a href="#person-${esc(x.slug)}">${esc(x.name)}</a>` : esc(x.name)} (${esc(x.party)})</li>`).join("")}</ul>
@@ -488,6 +491,8 @@ function method() {
   const changed = measuresOf(proposals).filter(m => m.assessment && assessments[m.assessment].before && assessments[m.assessment].before !== afterHierarchy(m));
   const lost = changed.filter(m => afterHierarchy(m) === "Too little evidence");
   const rc = index.recheck, sum = x => Object.values(x).reduce((a, b) => a + b), rechecked = Object.values(assessments).filter(a => a.recheck_before).map(a => a.id);
+  const rated = measuresOf(proposals).filter(isRated), deep = rated.filter(m => assessments[m.assessment].searches);
+  const few = rated.filter(m => m.direction === "Too little evidence"), none = few.filter(m => !assessments[m.assessment].dois.length);
   const levelCount = l => proposals.flatMap(p => p.measures).filter(m => isRated(m) && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === l).length;
   const byCommittee = {};
   for (const p of proposals) for (const m of p.measures) {
@@ -498,8 +503,17 @@ function method() {
   main.innerHTML = `<div class="top"><div class="wrap"><h1>Slik vurderes tiltakene</h1><p>Nettstedet ser på om forskning støtter at et tiltak når målet det er ment for. Den sjekker ikke fakta, bedømmer ikke ærlighet og tar ikke stilling til selve målene.</p></div></div>
     <section class="wrap"><h2>En KI-modell har gjort vurderingene</h2>
       <p>Claude, en språkmodell fra Anthropic, har vurdert alle tiltakene. Bruk dem som et første utkast, ikke som en dom over en politiker eller et parti.</p>
-      <p>Modellen søkte i forskningsdatabasen OpenAlex og på nettet, og leste sammendrag av studiene, ikke hele artikler. Relevante studier kan mangle, særlig norske rapporter som ikke ligger i slike databaser. For mange tiltak ble det bare gjort ett eller to søk. I en <a href="#index-method">kontroll</a> med grundigere søk fikk hvert fjerde tiltak med for lite forskning et annet svar. «For lite forskning» er derfor det mest usikre svaret.</p>
+      <p>Modellen søkte i forskningsdatabasen OpenAlex og på nettet, og leste sammendrag av studiene, ikke hele artikler. Relevante studier kan mangle, særlig norske rapporter som ikke ligger i slike databaser. «For lite forskning» er derfor det mest usikre svaret. Under står det <a href="#thoroughness">hvor grundig søkene har vært</a>.</p>
       <p>Navn og partier var fjernet fra representantforslagene under vurderingen. Modellen kan likevel ha kjent igjen noen av forslagene, og hadde sett enkelte av dem med navn tidligere.</p></section>
+    <section class="wrap" id="thoroughness"><h2>Hvor grundig er tiltakene undersøkt?</h2>
+      <p>Grundigheten varierer. ${num(deep.length)} av ${num(rated.length)} vurderbare tiltak har vært gjennom et grundig søk. De andre ${num(rated.length - deep.length)} har bare vært gjennom første runde. Under hver vurdering står det hvilket søk den har fått.</p>
+      <dl><dt>Første runde</dt><dd>1 017 ulike søk i OpenAlex er loggført for hele runden. Mange tiltak fikk bare ett eller to søk. Antallet per tiltak kan ikke tallfestes, fordi søkene ikke ble koblet til tiltakene på en ensartet måte. Vi søkte også på nettet, men de søkene ble ikke loggført.</dd>
+      <dt>Grundig søk</dt><dd>Minst tre nye søk i OpenAlex med ulike formuleringer, uten å slå opp det gamle svaret først. Så langt er det gjort ${num(Object.values(assessments).reduce((n, a) => n + (a.searches || 0), 0))} slike søk for ${num(Object.values(assessments).filter(a => a.searches).length)} begrunnelser. Flere tiltak kan dele begrunnelse.</dd>
+      <dt>Tiltak uten studier</dt><dd>${num(none.length)} av ${num(few.length)} tiltak med for lite forskning viser ikke til noen studie. For ${num(none.filter(m => !assessments[m.assessment].searches).length)} av dem er bare første runde gjort.</dd>
+      <dt>Hva som er lest</dt><dd>${num(used.filter(s => s.read_in === "abstract").length)} av ${num(used.length)} studier er bare lest som sammendrag. For de andre brukte vi også artikkelen, en rapport eller en annen omtale. Vi har ikke vurdert kvaliteten på hver enkelt studie systematisk.</dd>
+      <dt>Regjeringens forslag</dt><dd>Tiltakene er formulert ut fra sammendrag, ikke fra hele proposisjonen.</dd>
+      <dt>Referansene</dt><dd>Alle er <a href="#references">slått opp på nytt</a> i bibliografiske registre, bortsett fra én rapport som er lest hos oppdragsgiveren.</dd></dl>
+      <p style="margin-top:20px">Hvor mye betyr det? Vi trakk 60 vurderinger tilfeldig og søkte grundig på nytt. ${rc.missed.Supports + rc.missed.Mixed + rc.missed.Contradicts} av ${sum(rc.missed)} med for lite forskning fikk et annet svar, og det samme gjaldt ${rc.wrong.step + rc.wrong.lost} av de ${sum(rc.wrong)} andre. Derfor har vi begynt å søke grundig også for resten av tiltakene med for lite forskning, og for et tilfeldig utvalg av de andre. Tallene her oppdateres etter hvert.</p></section>
     <section class="wrap" id="government-method"><h2>Regjeringens forslag deles opp av KI-modellen</h2>
       <p>Representantforslag har ferdige, nummererte punkter. Regjeringens proposisjoner har ikke det. Modellen har derfor skrevet ned de viktigste endringene i hver proposisjon med egne, nøytrale ord, høyst fem per forslag. Den brukte sammendraget fra regjeringen og, der den finnes, komiteens innstilling. Den har ikke lest hele proposisjonene.</p>
       <p>Tiltakene vurderes etter de samme reglene, men avsenderen kunne ikke skjules. Forslagene teller for regjeringen og statsråden som leder departementet nå, ikke for Arbeiderpartiets score. Listen kommer fra regjeringens egen oversikt over proposisjoner.</p></section>
@@ -579,11 +593,11 @@ const missing = () => { main.innerHTML = `<div class="wrap load"><h1>Fant ikke s
 
 function route(focus) {
   const hash = decodeURIComponent(location.hash.slice(1)), cut = hash.indexOf("-");
-  const [view, id] = cut < 0 || hash === "index-method" ? [hash === "index-method" ? "method" : hash, ""] : [hash.slice(0, cut), hash.slice(cut + 1)];
+  const [view, id] = cut < 0 || METHOD_PARTS.includes(hash) ? [METHOD_PARTS.includes(hash) ? "method" : hash, ""] : [hash.slice(0, cut), hash.slice(cut + 1)];
   if (view === "main") return;
   ({ "": home, home, about: home, politicians, government, index: indexPage, areas: areaPage, fields, proposals: proposalList, method, feedback, person, party, proposal }[view] || missing)(id);
-  if (hash === "index-method") { document.getElementById(hash).scrollIntoView(); focus = false; }
-  const section = hash === "index-method" ? "method" : { person: "politicians", party: "politicians", proposal: "proposals" }[view] || view;
+  if (METHOD_PARTS.includes(hash)) { document.getElementById(hash).scrollIntoView(); focus = false; }
+  const section = METHOD_PARTS.includes(hash) ? "method" : { person: "politicians", party: "politicians", proposal: "proposals" }[view] || view;
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   if (focus && view !== "about" && !(view === "areas" && id)) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }

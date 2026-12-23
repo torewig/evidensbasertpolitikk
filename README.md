@@ -41,6 +41,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 | `ratings/ai-assessments.csv` | retning, styrke, begrunnelse og kilder for hver vurdering |
 | `ratings/sources.csv` | kildene med full referanse, fagfelt (`field`), hvor de er kontrollert (`verified_in`) og nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
 | `ratings/index-history.csv` | indeksen slik den først ble regnet ut for hver uke og metodeversjon. `afterwards` er `TRUE` for uker som ble regnet ut i ettertid |
+| `ratings/thorough-searches.csv` | vurderinger som har fått et grundig søk, med antall søk og dato |
 | `ratings/recheck.csv` | vurderinger som er gjort på nytt uten å se det første svaret. `index.R` regner ut feilratene fra denne filen |
 | `site/` | det ferdige nettstedet, lages av `build.R` |
 

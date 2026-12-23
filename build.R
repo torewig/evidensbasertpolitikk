@@ -76,6 +76,7 @@ measures <- bind_rows(
 
 ratings <- read_ratings("ai-ratings.csv", ",") |> mutate(measure_no = as.integer(measure_no))
 assessments <- read_ratings("ai-assessments.csv", ",")
+thorough <- read_ratings("thorough-searches.csv", ",") |> mutate(searches = as.integer(searches))
 recheck <- read_ratings("recheck.csv", ",") |> mutate(across(ends_with("level"), as.integer))
 sources <- read_ratings("sources.csv", ",") |> mutate(level = as.integer(level))
 # Best design behind each assessment: 1 is randomised, 4 descriptive, 0 unclear
@@ -90,6 +91,8 @@ stopifnot(
   !anyDuplicated(assessments$assessment),
   !anyDuplicated(recheck$assessment),
   all(recheck$assessment %in% assessments$assessment),
+  !anyDuplicated(thorough$assessment),
+  all(thorough$assessment %in% assessments$assessment),
   nrow(anti_join(ratings, measures, by = c("publication_id", "measure_no"))) == 0,
   all(ratings$outcome %in% c("assessed", "not ratable")),
   all(ratings$assessment[ratings$outcome == "assessed"] %in% assessments$assessment),
@@ -175,10 +178,10 @@ write_records(tables$proposal_text |> semi_join(cases, by = "publication_id") |>
                 transmute(id = publication_id, text = reasoning) |>
                 bind_rows(bills |> transmute(id = publication_id, text = summary)), "reasoning.json")
 changed <- recheck |> filter(old_direction != final_direction) |> select(assessment, recheck_before = old_direction)
-write_records(assessments |> left_join(changed, by = "assessment") |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
+write_records(assessments |> left_join(changed, by = "assessment") |> left_join(thorough, by = "assessment") |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
                 select(id = assessment, direction, strength, basis, dois, before = direction_before,
                        note = hierarchy_note, check = check_note,
-                       recheck_before), "assessments.json")
+                       recheck_before, searches), "assessments.json")
 write_records(sources, "sources.json")
 # Files written by earlier versions of this script
 invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", full.names = TRUE)))
