@@ -1,5 +1,7 @@
 # Builds the website from the collector's database.
 # Usage: Rscript build.R
+# Earlier parliamentary terms are finished and have their own data, ratings and output:
+#   TERM_ID=2021-2025 Rscript build.R
 suppressPackageStartupMessages({
   library(dplyr); library(purrr); library(stringr); library(DBI); library(jsonlite)
 })
@@ -7,17 +9,22 @@ suppressPackageStartupMessages({
 invisible(Sys.setlocale("LC_CTYPE", "C.UTF-8"))
 
 here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)))
-data_dir <- Sys.getenv("STORTING_DATA", file.path(here, "collector", "data"))
+earlier_terms <- list("2021-2025" = c(from = "2021-10-01", to = "2025-09-30"))
+term <- Sys.getenv("TERM_ID")
+stopifnot(term %in% c("", names(earlier_terms)))
+data_dir <- Sys.getenv("STORTING_DATA", file.path(here, "collector", if (term == "") "data" else str_c("data-", term)))
 site_dir <- Sys.getenv("SITE_DIR", file.path(here, "site"))
-ratings_dir <- Sys.getenv("RATINGS_DIR", file.path(here, "ratings"))
+out_dir <- file.path(site_dir, "data", term)
+ratings_dir <- Sys.getenv("RATINGS_DIR", file.path(here, "ratings", term))
 # The parliamentary term began in October 2025; only proposals from then on are rated
-rated_from <- Sys.getenv("RATED_FROM", "2025-10-01")
+rated_from <- if (term == "") Sys.getenv("RATED_FROM", "2025-10-01") else earlier_terms[[term]][["from"]]
+rated_to <- if (term == "") NA else earlier_terms[[term]][["to"]]
 source(file.path(here, "index.R"), encoding = "UTF-8")
 
 months <- c("januar", "februar", "mars", "april", "mai", "juni", "juli",
             "august", "september", "oktober", "november", "desember")
 parse_date <- function(x) {
-  m <- str_match(x, "(\\d{1,2})\\. (\\w+) (\\d{4})")
+  m <- str_match(x, "(\\d{1,2}) ?\\. (\\w+) (\\d{4})")
   if_else(is.na(m[, 1]), NA_character_,
           sprintf("%s-%02d-%02d", m[, 4], match(m[, 3], months), as.integer(m[, 2])))
 }
@@ -33,7 +40,7 @@ slug <- function(x) str_replace_all(x, c("\u00c5" = "AA", "\u00c6" = "AE", "\u00
 write_records <- function(data, name) {
   rows <- map_chr(transpose(data), \(r) toJSON(r, auto_unbox = TRUE, null = "null", na = "null"))
   writeLines(str_c("[\n", str_c(rows, collapse = ",\n"), "\n]"),
-             file.path(site_dir, "data", name), useBytes = TRUE)
+             file.path(out_dir, name), useBytes = TRUE)
 }
 read_ratings <- function(name, sep) {
   lines <- readLines(file.path(ratings_dir, name), encoding = "UTF-8", warn = FALSE) |>
@@ -93,7 +100,7 @@ stopifnot(
   all(recheck$assessment %in% assessments$assessment),
   !anyDuplicated(thorough$assessment),
   all(thorough$assessment %in% assessments$assessment),
-  !anyNA(thorough$old_direction),
+  !anyNA(thorough$blind_direction),
   nrow(anti_join(ratings, measures, by = c("publication_id", "measure_no"))) == 0,
   all(ratings$outcome %in% c("assessed", "not ratable")),
   all(ratings$assessment[ratings$outcome == "assessed"] %in% assessments$assessment),
@@ -156,7 +163,7 @@ proposals <- cases |>
   ) |>
   # A date before the session opened is a wrong year in the source document
   mutate(date_fixed = date < str_c(str_sub(session, 1, 4), "-09-01"),
-         date = if_else(date_fixed, str_c(as.integer(str_sub(date, 1, 4)) + 1L, str_sub(date, 5)), date),
+         date = if_else(date_fixed, str_c(as.integer(str_sub(session, 1, 4)) + (str_sub(date, 6, 7) < "09"), str_sub(date, 5)), date),
          measures = map2(id, date >= rated_from, measure_records)) |>
   bind_rows(bills |> transmute(
     id = publication_id, case = case_id, title = str_c(str_to_upper(str_sub(title, 1, 1)), str_sub(title, 2)),
@@ -168,7 +175,7 @@ proposals <- cases |>
   mutate(area = unname(area_names[committee]))
 stopifnot(!anyDuplicated(proposals$id), !anyNA(proposals$date))
 
-dir.create(file.path(site_dir, "data"), recursive = TRUE, showWarnings = FALSE)
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 invisible(file.copy(list.files(file.path(here, "web"), full.names = TRUE), site_dir,
                     recursive = TRUE, overwrite = TRUE))
 
@@ -186,7 +193,7 @@ write_records(assessments |> left_join(changed, by = "assessment") |> left_join(
                        recheck_before, searches), "assessments.json")
 write_records(sources, "sources.json")
 # Files written by earlier versions of this script
-invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", full.names = TRUE)))
+invisible(file.remove(list.files(out_dir, "^test-.*json$", full.names = TRUE)))
 
 # Evidence index
 last_run <- tables$runs |> slice_max(finished, n = 1, with_ties = FALSE)
@@ -197,14 +204,16 @@ index_measures <- proposals |>
                                                 assessment = map_chr(m, "assessment", .default = NA)))) |>
   tidyr::unnest(measure) |>
   left_join(best_level |> rename(level = best), by = "assessment")
-index <- evidence_index(index_measures, recheck, substr(last_run$finished, 1, 10), rated_from)
-writeLines(toJSON(index, auto_unbox = TRUE, na = "null", digits = 4), file.path(site_dir, "data", "index.json"))
+index_end <- if (is.na(rated_to)) substr(last_run$finished, 1, 10) else rated_to
+index <- evidence_index(index_measures, recheck, index_end, rated_from)
+writeLines(toJSON(index, auto_unbox = TRUE, na = "null", digits = 4), file.path(out_dir, "index.json"))
 # The weekly rating run sets this; ordinary builds leave the history alone
 if (Sys.getenv("RECORD_INDEX") == "1") {
   message(record_index(index, file.path(ratings_dir, "index-history.csv")), " weeks added to the index history")
 }
 meta <- list(collected = last_run$finished, failed_texts = last_run$failed_texts,
-             people_seen = max(tables$people$last_seen), rated_from = rated_from)
-writeLines(toJSON(meta, auto_unbox = TRUE), file.path(site_dir, "data", "meta.json"))
+             people_seen = max(tables$people$last_seen), rated_from = rated_from,
+             rated_to = rated_to)
+writeLines(toJSON(meta, auto_unbox = TRUE, na = "null"), file.path(out_dir, "meta.json"))
 message(str_glue("{nrow(proposals)} proposals, {nrow(measures)} measures, {nrow(people)} people, ",
                  "{nrow(ratings)} measures assessed"))

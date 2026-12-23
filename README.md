@@ -5,7 +5,8 @@ Et statisk nettsted bygget i R fra Stortingets åpne data og regjeringens oversi
 ## Kjøre
 
     ./update.sh              # henter nye forslag og bygger site/ på nytt
-    Rscript build.R          # bygger bare på nytt
+    Rscript build.R          # bygger bare dagens stortingsperiode på nytt
+    TERM_ID=2021-2025 Rscript build.R   # bygger forrige periode
 
 Krever R 4.3 eller nyere med dplyr, tidyr, purrr, stringr, httr2, xml2, DBI, RSQLite og jsonlite.
 Pek en webserver mot `site/`. For å prøve lokalt:
@@ -53,8 +54,17 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 - Claude, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier.
 - Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
-- Alle 443 referanser ble kontrollert 23.12.2026, 441 mot Crossref eller OpenAlex og en rapport og et arbeidsnotat hos oppdragsgiveren og utgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
+- Alle 444 referanser ble kontrollert 23.12.2026, 442 mot Crossref eller OpenAlex og en rapport og et arbeidsnotat hos oppdragsgiveren og utgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
 - Prosent vises fra 10 vurderbare tiltak (`MIN_RATED` i `web/app.js`).
+
+## Stortingsperioden 2021–2025
+
+- Data ligger i `collector/data-2021-2025/` og `ratings/2021-2025/`, med samme kolonner som for dagens periode, og bygges til `site/data/2021-2025/`. Perioden er avsluttet og hentes ikke på nytt.
+- 1481 forslag med 4593 tiltak, 2209 av dem kan vurderes. Perioden har egen indeks og egne feilrater, og blandes ikke med dagens.
+- `field`, `strength` og `transferability` er satt med faste regler for nye vurderinger. `old_direction` i `thorough-searches.csv` er tom når det første svaret selv bygger på et grundig søk.
+- Valgte representanter og vararepresentanter som la fram forslag, har egne sider. Statsråder har det ikke, fordi Stortingets data bare oppgir dagens. Fire proposisjoner (Prop. 3 til 6 L, 2021–2022) kom fra regjeringen Solberg.
+- Adressene har `2021-2025/` foran sidenavnet, for eksempel `#2021-2025/index`. Periodene står i `TERMS` i `web/app.js` og `earlier_terms` i `build.R`.
+- En vurdering som brukes i begge perioder, må rettes i begge mappene.
 
 ## Tilbakemeldinger
 
@@ -75,7 +85,7 @@ Svar og eksportfiler skal aldri ligge i dette repoet eller på nettstedet.
 - Statsbudsjettet, endringer i det, stortingsmeldinger, stemmegivning, partiprogram og nyheter mangler.
 - Regjeringens forslag deles i tiltak ut fra sammendrag, ikke hele proposisjonen. Avsenderen kan ikke skjules under vurderingen.
 - Forslag som mangler i regjeringens oversikt, legges inn for hånd i `collector/bills-extra.csv`.
-- Bare sittende representanter og statsråder har egne sider. Varamedlemmer står med navn på forslagene.
+- I dagens periode har bare sittende representanter og statsråder egne sider. Varamedlemmer står med navn på forslagene.
 - Dokument 8:214 S er datert 2025 i kilden. `build.R` retter årstallet, og siden sier fra om det.
 
 Skrift: Source Serif 4, SIL Open Font License (`web/fonts/OFL.txt`).
