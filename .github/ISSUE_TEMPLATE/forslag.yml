@@ -1,0 +1,17 @@
+name: Forslag til forbedring
+description: Foreslå noe som kan gjøre nettsiden bedre
+title: "[Forslag] "
+body:
+  - type: markdown
+    attributes:
+      value: Kommentaren blir offentlig, og alle kan se brukernavnet ditt. Ikke skriv personlige opplysninger. Claude, en KI-modell, går gjennom kommentarene hver uke.
+  - type: textarea
+    id: forslag
+    attributes:
+      label: Hva bør bli bedre?
+    validations:
+      required: true
+  - type: textarea
+    id: hvorfor
+    attributes:
+      label: Hvorfor?
