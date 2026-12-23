@@ -23,6 +23,7 @@ const REASON = {
 };
 const STATE = { decided: "ferdigbehandlet", "in committee": "til behandling i komité", received: "mottatt", withdrawn: "trukket" };
 const MIN_RATED = 10;
+const TOP = 5;
 // Address of the feedback form, for example "https://nettskjema.no/a/123456"
 const FEEDBACK_FORM = "";
 const main = document.getElementById("main");
@@ -144,6 +145,7 @@ function home() {
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a><a href="#government">Se regjeringen</a></p></div>
       <div>${seatMap()}</div></div></div>
     <section class="wrap"><h2>Indeksen gjennom stortingsperioden</h2>${trendChart()}</section>
+    ${topList()}
     <section class="wrap"><div class="two"><div><h2>Hva forskningen sier om tiltakene</h2>${spread(t)}
       <p class="small">${num(t.unratable)} tiltak kan ikke vurderes, fordi de ikke har en virkning som kan testes.${t.waiting ? ` ${num(t.waiting)} tiltak venter.` : ""} <a href="#method">Slik vurderes tiltakene</a></p></div>
       <div><h2>Andel tiltak med støtte, etter parti</h2>${bars(parties.map(bar), 100)}<p class="small">Partiene vurderes etter representantenes egne forslag. Regjeringen vurderes for seg: ${gov.n.Supports} av ${gov.rated} vurderbare tiltak (${gov.share} %) har støtte. <a href="#government">Se regjeringens forslag</a></p><p class="small soft">Bruk ikke tallene til å rangere partier. For lite forskning trekker scoren ned, og kan skyldes at søkene ikke fant studien. Et tiltak fra flere partier teller hos alle. Partier med færre enn ${MIN_RATED} vurderbare tiltak får ingen prosent.${t.waiting ? " Tallene kan endre seg når flere saksområder er gjennomgått." : ""}</p></div></div></section>
@@ -153,6 +155,7 @@ function home() {
       <p>Tore Wig er professor ved Institutt for statsvitenskap ved Universitetet i Oslo. Forskningen handler om demokratisering, væpnet konflikt og politikk i diktaturer, med vekt på kvantitative metoder og årsaksanalyse. Wig fikk Fridtjof Nansens pris for yngre forskere i 2024 og er medforfatter av bøkene «One Road to Riches?» og «The Deep Roots of Modern Democracy». <a href="https://www.sv.uio.no/isv/personer/vit/torewig/">Les mer hos universitetet</a></p>
       <p>Claude, en KI-modell fra Anthropic, har bygget nettstedet, funnet studiene og skrevet vurderingene.</p></section>`;
   if (location.hash === "#about") setTimeout(() => document.getElementById("about-site").scrollIntoView());
+  if (location.hash === "#toppliste") setTimeout(() => document.getElementById("top-list")?.scrollIntoView());
   wireTrend();
   const desk = document.getElementById("desk"), svg = main.querySelector(".hall svg");
   const rest = `<b>${num(reps.length)} plasser</b>Pek på en for å se navnet`;
@@ -297,8 +300,38 @@ function filterPage(key, intro, fields, render) {
   run();
 }
 
+// 95 % interval for a share, resampling whole proposals. Seeded, so the page shows the same numbers every time
+function shareInterval(list) {
+  const c = list.map(p => { const t = tally([p]); return [t.n.Supports, t.rated]; }).filter(x => x[1]);
+  let seed = 1;
+  const pick = () => { seed = (seed * 48271) % 2147483647; return c[Math.floor(seed / 2147483647 * c.length)]; };
+  const draws = [...Array(2000)].map(() => {
+    let yes = 0, n = 0;
+    for (let i = 0; i < c.length; i++) { const x = pick(); yes += x[0]; n += x[1]; }
+    return 100 * yes / n;
+  }).sort((a, b) => a - b);
+  return { low: draws[50], high: draws[1949] };
+}
+
+// Ranked on the rounded share that is shown, so equal percentages share a place
+function topList() {
+  const able = people.map(p => ({ p, t: tally(p.proposals) })).filter(x => x.t.rated >= index.min_group)
+    .sort((a, b) => b.t.share - a.t.share || a.p.last.localeCompare(b.p.last, "nb"));
+  if (able.length < TOP) return "";
+  const top = able.filter(x => x.t.share >= able[TOP - 1].t.share).map(x => ({ ...x, place: 1 + able.filter(y => y.t.share > x.t.share).length, r: shareInterval(x.p.proposals) }));
+  const max = Math.ceil(Math.max(...top.map(x => x.r.high)) / 10) * 10;
+  const sum = top.reduce((n, x) => n + x.t.rated, 0), unique = tally([...new Set(top.flatMap(x => x.p.proposals))]).rated;
+  return `<section class="wrap" id="top-list"><h2>Topp ${TOP}: politikerne med størst andel tiltak med støtte</h2>
+    <p>Listen omfatter de ${able.length} politikerne med minst ${index.min_group} vurderbare tiltak. Lik prosent gir delt plass.</p>
+    <ol class="ranges">${top.map(({ p, t, place, r }) => `<li style="${colour(p.party)}"><span>${place}. <a href="#person-${esc(p.slug)}">${esc(fullName(p))}</a> (${esc(p.party)})</span>
+      <span class="plot"><i class="in" style="left:${100 * r.low / max}%;width:${100 * (r.high - r.low) / max}%"></i><b style="left:${100 * t.share / max}%"></b></span><span class="n"><strong>${t.share} %</strong></span>
+      <span class="soft">${t.n.Supports} av ${t.rated} tiltak har støtte. 95 % intervall: ${Math.round(r.low)} til ${Math.round(r.high)} %</span></li>`).join("")}</ol>
+    <p class="small soft" style="margin-top:10px">Prikken er andelen, og streken er intervallet fra klynge-bootstrapping. Figuren går fra 0 til ${max} %. Der intervallene overlapper mye, er rekkefølgen usikker. Mulige feil i KI-vurderingene er ikke regnet med.</p>
+    <p class="small soft">Listen måler forslagene, ikke personen. Et forslag teller likt for alle som står bak det: De ${num(sum)} tiltakene på listen er ${num(unique)} når hvert tiltak telles én gang. For lite forskning trekker andelen ned, så saksområdet påvirker plasseringen. <a href="#method">Slik regnes scoren ut</a></p></section>`;
+}
+
 function politicians() {
-  filterPage("politicians", `<h1>Politikere</h1><p>De ${people.length} medlemmene av Stortinget og regjeringen. «3 av 7» betyr at 3 av 7 vurderbare tiltak har støtte i forskning. Statsråder vurderes etter forslagene fra departementet sitt. En strek betyr at ingen egne tiltak er vurdert.</p>`,
+  filterPage("politicians", `<h1>Politikere</h1><p>De ${people.length} medlemmene av Stortinget og regjeringen. «3 av 7» betyr at 3 av 7 vurderbare tiltak har støtte i forskning. Statsråder vurderes etter forslagene fra departementet sitt. En strek betyr at ingen egne tiltak er vurdert. <a href="#toppliste">Se topplisten</a></p>`,
     v => `<label class="wide">Navn eller fylke<input id="pol-q" name="q" type="search" value="${esc(v.q)}" autocomplete="off"></label>
       <label>Parti<select id="pol-party" name="party">${options(partyOptions, v.party)}</select></label>
       <label>Rolle<select id="pol-role" name="role">${options([["", "Alle"], ["representative", "Stortinget"], ["government", "Regjeringen"]], v.role)}</select></label>`,
@@ -538,7 +571,8 @@ function method() {
       <p style="margin-top:20px">Lenkene bruker DOI-adressen som registrene oppgir. Vi har ikke åpnet hver enkelt. For én studie, Milligan-Saville mfl. (2017), er resultatet hentet fra en nyhetsartikkel om studien, ikke fra studien selv.</p></section>
     <section class="wrap"><h2>Scoren er andelen tiltak med støtte</h2>
       <p>Scoren er antall tiltak der forskningen støtter, delt på alle tiltak som kan vurderes. Blandede funn og for lite forskning teller altså ikke som støtte. Studienes styrke påvirker ikke scoren, men vises på hvert tiltak.</p>
-      <p>En representant får score fra egne forslag, og en statsråd fra forslagene til departementet sitt. Partiets score bygger på alle forslag fra partiets representanter. Prosent vises først ved ${MIN_RATED} vurderbare tiltak, en foreløpig grense. Forslag med flere forslagsstillere teller likt for alle.</p></section>
+      <p>En representant får score fra egne forslag, og en statsråd fra forslagene til departementet sitt. Partiets score bygger på alle forslag fra partiets representanter. Prosent vises først ved ${MIN_RATED} vurderbare tiltak, en foreløpig grense. Forslag med flere forslagsstillere teller likt for alle.</p>
+      <p><a href="#toppliste">Topplisten</a> rangerer etter den samme andelen, avrundet til hel prosent, og krever minst ${index.min_group} vurderbare tiltak. Det er samme grense som for partier og saksområder i indeksen. Grensen ble valgt etter at tallene var kjent.</p></section>
     <section class="wrap" id="index-method"><h2>Evidensindeksen veier støtte etter studienes design</h2>
       <p>Hvert vurderbart tiltak får poeng. <a href="#index">Indeksen</a> er gjennomsnittet, ganget med 100.</p>
       <dl><dt>Støtter</dt><dd>1 poeng når beste studie er på nivå 1, 0,8 på nivå 2 og 0,6 på nivå 3.</dd>
@@ -595,11 +629,11 @@ function route(focus) {
   const hash = decodeURIComponent(location.hash.slice(1)), cut = hash.indexOf("-");
   const [view, id] = cut < 0 || METHOD_PARTS.includes(hash) ? [METHOD_PARTS.includes(hash) ? "method" : hash, ""] : [hash.slice(0, cut), hash.slice(cut + 1)];
   if (view === "main") return;
-  ({ "": home, home, about: home, politicians, government, index: indexPage, areas: areaPage, fields, proposals: proposalList, method, feedback, person, party, proposal }[view] || missing)(id);
+  ({ "": home, home, about: home, toppliste: home, politicians, government, index: indexPage, areas: areaPage, fields, proposals: proposalList, method, feedback, person, party, proposal }[view] || missing)(id);
   if (METHOD_PARTS.includes(hash)) { document.getElementById(hash).scrollIntoView(); focus = false; }
   const section = METHOD_PARTS.includes(hash) ? "method" : { person: "politicians", party: "politicians", proposal: "proposals" }[view] || view;
   for (const a of document.querySelectorAll("nav a")) a.hash === "#" + section ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
-  if (focus && view !== "about" && !(view === "areas" && id)) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  if (focus && view !== "about" && view !== "toppliste" && !(view === "areas" && id)) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
 
 addEventListener("hashchange", () => route(true));
