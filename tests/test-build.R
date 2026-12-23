@@ -33,4 +33,11 @@ test_that("every assessed measure has an assessment, and every cited study is li
   dois <- unlist(lapply(assessments, `[[`, "dois"))
   expect_true(all(dois %in% vapply(read("sources.json"), `[[`, "", "doi")))
 })
+test_that("a direction rests on at least one study with a comparison", {
+  sources <- read("sources.json")
+  level <- setNames(vapply(sources, `[[`, 1L, "level"), vapply(sources, `[[`, "", "doi"))
+  for (a in read("assessments.json")) if (a$direction != "Too little evidence") {
+    expect_true(any(level[unlist(a$dois)] %in% 1:3), info = a$id)
+  }
+})
 DBI::dbDisconnect(con)

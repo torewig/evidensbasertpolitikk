@@ -7,6 +7,13 @@ const PARTY = {
 const LEFT_TO_RIGHT = Object.keys(PARTY);
 const DIRECTIONS = { Supports: "Støtter", Mixed: "Blandet", Contradicts: "Taler imot", "Too little evidence": "For lite forskning" };
 const STRENGTH = { High: "sterkt", Moderate: "middels", Low: "svakt" };
+const LEVELS = [
+  ["Uklart", "Verken sammendraget eller artikkelen, der den ble lest, sier hvordan studien er laget."],
+  ["Randomiserte studier", "Loddtrekning avgjør hvem som får tiltaket. Gjelder også oversikter som mest bygger på slike studier."],
+  ["Kvasieksperimenter", "En reform, en grense eller lignende skiller gruppene, nesten som i et forsøk. Gjelder også oversikter som blander randomiserte og andre studier."],
+  ["Observasjonsstudier", "Sammenligner grupper eller tar hensyn til andre forklaringer, men uten forsøk. Gjelder også oversikter over slike studier."],
+  ["Beskrivende studier", "Spørreundersøkelser, intervjuer, før og etter uten sammenligning, modellberegninger og faglige gjennomganger."]
+];
 const TRANSFER = { Direct: "god", Partial: "delvis", Weak: "svak" };
 const REASON = {
   process: "Ber om en utredning, plan, rapport eller vurdering. Da finnes det ingen virkning å teste.",
@@ -183,12 +190,12 @@ function proposalList() {
     v => `<label class="wide">Søk i titler, tiltak og navn<input id="pro-q" name="q" type="search" value="${esc(v.q)}" placeholder="for eksempel fastlege" autocomplete="off"></label>
       <label>Parti<select id="pro-party" name="party">${options(partyOptions, v.party)}</select></label>
       <label>Komité<select id="pro-committee" name="committee">${options([["", "Alle komiteer"], ...committees.map(c => [c, c]), ["-", "Ingen komité ennå"]], v.committee)}</select></label>
-      <label>Forskningen<select id="pro-show" name="show">${options([["", "Alle forslag"], ["Supports", "Støtter minst ett tiltak"], ["Mixed", "Er blandet for minst ett tiltak"], ["Contradicts", "Taler imot minst ett tiltak"], ["Too little evidence", "For lite forskning om minst ett tiltak"], ["not ratable", "Har tiltak som ikke kan vurderes"], ["waiting", "Venter på vurdering"], ["outside", "Fra 2025, vurderes ikke"]], v.show)}</select></label>`,
+      <label>Forskningen<select id="pro-show" name="show">${options([["", "Alle forslag"], ["Supports", "Støtter minst ett tiltak"], ["Mixed", "Er blandet for minst ett tiltak"], ["Contradicts", "Taler imot minst ett tiltak"], ["Too little evidence", "For lite forskning om minst ett tiltak"], ["randomised", "Randomisert studie bak minst ett tiltak"], ["not ratable", "Har tiltak som ikke kan vurderes"], ["waiting", "Venter på vurdering"], ["outside", "Fra 2025, vurderes ikke"]], v.show)}</select></label>`,
     v => {
       const words = (v.q || "").toLowerCase().split(/\s+/).filter(Boolean);
       matches = proposals.filter(p => (!v.party || p.proposers.some(x => x.party === v.party)) &&
         (!v.committee || (p.committee || "-") === v.committee) &&
-        (!v.show || p.measures.some(m => m.status === v.show || m.direction === v.show)) &&
+        (!v.show || p.measures.some(m => m.status === v.show || m.direction === v.show || (v.show === "randomised" && isRandomised(m)))) &&
         words.every(w => p.search.includes(w)));
       shown = 40;
       drawMatches();
@@ -244,15 +251,18 @@ function party(id) {
 }
 
 const tag = m => `<span class="tag" data-d="${esc(m.direction)}">${DIRECTIONS[m.direction]}</span>`;
-const source = doi => { const s = sources[doi]; return `<li><a href="https://doi.org/${encodeURI(doi)}">${esc(s.authors || s.journal)} (${esc(s.year)})</a> ${esc(s.title)}</li>`; };
+const source = doi => { const s = sources[doi]; return `<li><a href="https://doi.org/${encodeURI(doi)}">${esc(s.authors || s.journal)} (${esc(s.year)})</a> ${esc(s.title)}<span class="lvl" data-l="${s.level}">${s.level ? `Nivå ${s.level}: ` : ""}${esc(s.design)}</span></li>`; };
+const bestLevel = a => Math.min(...a.dois.map(d => sources[d].level || 9));
+const isRandomised = m => m.direction && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === 1;
 function verdict(m) {
   if (m.status === "waiting") return `<span class="state">Venter på vurdering</span>`;
   if (m.status === "outside") return `<span class="state">Fra 2025, vurderes ikke nå</span>`;
   if (m.status === "not ratable") return `<p class="state"><strong>Kan ikke vurderes.</strong> ${REASON[m.reason]}</p>`;
   const a = assessments[m.assessment];
   return `<div class="panel verdict">${tag(m)}<p><strong>Mål:</strong> ${esc(m.aim)}</p><p>${esc(a.basis)}</p>
-    ${a.strength ? `<p class="small">Kunnskapsgrunnlag: ${STRENGTH[a.strength]}. Overførbarhet til tiltaket: ${TRANSFER[m.transferability]}.</p>` : ""}
-    ${a.dois.length ? `<p class="small srch"><strong>${m.direction === "Too little evidence" ? "Beslektede studier" : "Studier vurderingen bygger på"}</strong></p><ul class="src">${a.dois.map(source).join("")}</ul>` : ""}</div>`;
+    ${a.strength ? `<p class="small"><strong>Beste design: nivå ${bestLevel(a)} av 4, ${LEVELS[bestLevel(a)][0].toLowerCase()}.</strong> Kunnskapsgrunnlag: ${STRENGTH[a.strength]}. Overførbarhet til tiltaket: ${TRANSFER[m.transferability]}.</p>` : ""}
+    ${a.dois.length ? `<p class="small srch"><strong>${a.note === "weak" || a.note === "unclear" ? "Studier som ikke er sterke nok alene" : m.direction === "Too little evidence" ? "Beslektede studier" : "Studier vurderingen bygger på"}</strong></p><ul class="src">${a.dois.map(source).join("")}</ul>` : ""}
+    ${a.before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.before]}»${a.before === a.direction ? " med sterkere grunnlag" : ""} da <a href="#method">evidenshierarkiet</a> ble tatt i bruk.</p>` : ""}</div>`;
 }
 
 function proposal(id) {
@@ -291,6 +301,9 @@ function method() {
     ["Nyhetsmedier", "Ikke ennå", "Skal vises på profilene, men holdes utenfor scoren"]];
   const checks = [["Stikkprøver av vurderingene", "Ikke gjennomført ennå."],
     ["Bytte om partinavn og se om vurderingene endrer seg", "Ikke startet."]];
+  const used = Object.values(sources), changed = measuresOf(proposals).filter(m => m.assessment && assessments[m.assessment].before && assessments[m.assessment].before !== m.direction);
+  const lost = changed.filter(m => m.direction === "Too little evidence"), t = tally(proposals);
+  const levelCount = l => proposals.flatMap(p => p.measures).filter(m => isRated(m) && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === l).length;
   const byCommittee = {};
   for (const p of proposals) for (const m of p.measures) if (m.status !== "outside") {
     const c = byCommittee[p.committee || "Ingen komité ennå"] ||= { all: 0, done: 0, rated: 0 };
@@ -303,7 +316,17 @@ function method() {
       <p>Modellen søkte i forskningsdatabasen OpenAlex og på nettet, og leste sammendrag av studiene, ikke hele artikler. Relevante studier kan mangle, særlig norske rapporter som ikke ligger i slike databaser. For mange tiltak ble det bare gjort ett eller to søk. «For lite forskning» er derfor det mest usikre svaret.</p>
       <p>Navn og partier var fjernet fra tekstene under vurderingen. Modellen kan likevel ha kjent igjen noen av forslagene, og hadde sett enkelte av dem med navn tidligere.</p></section>
     <section class="wrap"><h2>Fire mulige svar</h2><dl>${defs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
-      <p style="margin-top:20px">Kunnskapsgrunnlaget (sterkt, middels, svakt) sier hvor solide og samstemte studiene er. Overførbarheten (god, delvis, svak) sier om de passer for Norge og for tiltaket slik det er skrevet.</p></section>
+      <p style="margin-top:20px">Kunnskapsgrunnlaget (sterkt, middels, svakt) bygger på studienes design og hvor samstemte de er. Overførbarheten (god, delvis, svak) sier om de passer for Norge og for tiltaket slik det er skrevet.</p></section>
+    <section class="wrap" id="hierarchy"><h2>Evidenshierarkiet: randomiserte studier øverst</h2>
+      <p>Hver studie har et nivå etter hvordan den er laget. Jo høyere opp, desto sikrere er det at virkningen skyldes tiltaket og ikke noe annet.</p>
+      <ol class="levels">${[1, 2, 3, 4, 0].map(l => `<li data-l="${l}"><strong>${l ? `Nivå ${l}: ` : ""}${LEVELS[l][0]}</strong><span>${LEVELS[l][1]}</span><span class="soft">${plural(used.filter(s => s.level === l).length, "studie", "studier")}${l && l < 4 ? `. Beste nivå bak ${plural(levelCount(l), "tiltak")}` : ""}</span></li>`).join("")}</ol>
+      <p style="margin-top:20px">Nivået påvirker vurderingen slik:</p>
+      <ul><li>Støtter, Blandet og Taler imot krever minst én studie på nivå 1 til 3. Beskrivende studier eller uklart design er ikke nok alene.</li>
+      <li>Når studiene er uenige, veier de på nivå 1 og 2 mest.</li>
+      <li>Sterkt kunnskapsgrunnlag krever randomiserte studier, eller flere studier på nivå 2.</li></ul>
+      <p>Reglene ble skrevet før studiene ble plassert. De endret svaret for ${plural(changed.length, "tiltak")}: ${num(lost.length)} gikk til For lite forskning og ${num(changed.length - lost.length)} fra Støtter til Blandet. Ingen fikk et mer positivt svar.</p>
+      <p>Mange tiltak, som skatter, store reformer og vern av natur, kan sjelden prøves med loddtrekning. At randomiserte studier mangler, betyr derfor ikke at tiltaket er dårlig. Av de ${num(t.n["Too little evidence"])} tiltakene med for lite forskning har ${num(lost.length)} studier av selve spørsmålet, men med for svakt eller uklart design.</p>
+      <p>Nivået er satt av en KI-modell ut fra sammendragene, og fra artikkelen selv for noen få studier. Det sier ikke hvor godt hver studie er gjennomført.</p></section>
     <section class="wrap"><h2>Scoren er andelen tiltak med støtte</h2>
       <p>Scoren er antall tiltak der forskningen støtter, delt på alle tiltak som kan vurderes. Blandede funn og for lite forskning teller altså ikke som støtte. Studienes styrke påvirker ikke scoren, men vises på hvert tiltak.</p>
       <p>En politiker får score fra egne forslag. Partiets score bygger på alle forslag fra partiets representanter. Prosent vises først ved ${MIN_RATED} vurderbare tiltak, en foreløpig grense. Forslag med flere forslagsstillere teller likt for alle.</p></section>

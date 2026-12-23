@@ -65,7 +65,13 @@ measures <- tables$measures |> semi_join(cases, by = "publication_id") |> arrang
 
 ratings <- read_ratings("ai-ratings.csv", ",") |> mutate(measure_no = as.integer(measure_no))
 assessments <- read_ratings("ai-assessments.csv", ",")
-sources <- read_ratings("sources.csv", ",")
+sources <- read_ratings("sources.csv", ",") |> mutate(level = as.integer(level))
+# Best design behind each assessment: 1 is randomised, 4 descriptive, 0 unclear
+best_level <- assessments |>
+  select(assessment, dois) |>
+  tidyr::separate_longer_delim(dois, " ") |>
+  inner_join(sources |> filter(level > 0), by = c(dois = "doi")) |>
+  summarise(best = min(level), .by = assessment)
 cited <- str_split(na.omit(assessments$dois), " ") |> unlist() |> unique()
 stopifnot(
   !anyDuplicated(ratings[c("publication_id", "measure_no")]),
@@ -78,7 +84,11 @@ stopifnot(
   # A direction needs both a strength and at least one source
   !anyNA(assessments$strength[assessments$direction != "Too little evidence"]),
   !anyNA(assessments$dois[assessments$direction != "Too little evidence"]),
-  all(cited %in% sources$doi)
+  all(cited %in% sources$doi),
+  all(sources$level %in% 0:4),
+  # Descriptive or unclear studies alone cannot carry a direction
+  assessments |> filter(direction != "Too little evidence") |>
+    left_join(best_level, by = "assessment") |> pull(best) |> (\(b) !anyNA(b) && all(b <= 3))()
 )
 
 measure_records <- function(id, in_scope) {
@@ -127,7 +137,8 @@ write_records(people |> transmute(slug, first = first_name, last = last_name, pa
 write_records(tables$proposal_text |> semi_join(cases, by = "publication_id") |>
                 transmute(id = publication_id, text = reasoning), "reasoning.json")
 write_records(assessments |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
-                select(id = assessment, direction, strength, basis, dois), "assessments.json")
+                select(id = assessment, direction, strength, basis, dois, before = direction_before,
+                       note = hierarchy_note), "assessments.json")
 write_records(sources, "sources.json")
 # Files written by earlier versions of this script
 invisible(file.remove(list.files(file.path(site_dir, "data"), "^test-.*json$", full.names = TRUE)))

@@ -22,7 +22,7 @@ jobs:
       - name: Install R
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends r-base-core r-cran-dplyr r-cran-purrr r-cran-stringr \
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-dplyr r-cran-tidyr r-cran-purrr r-cran-stringr \
             r-cran-httr2 r-cran-xml2 r-cran-dbi r-cran-rsqlite r-cran-jsonlite r-cran-testthat
       - uses: actions/cache@v6
         with:
