@@ -42,7 +42,6 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 | `ratings/sources.csv` | kildene med full referanse, fagfelt (`field`), hvor de er kontrollert (`verified_in`) og nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
 | `ratings/index-history.csv` | indeksen slik den først ble regnet ut for hver uke og metodeversjon. `afterwards` er `TRUE` for uker som ble regnet ut i ettertid |
 | `ratings/recheck.csv` | vurderinger som er gjort på nytt uten å se det første svaret. `index.R` regner ut feilratene fra denne filen |
-| `.github/ISSUE_TEMPLATE/` | skjemaene bak siden Tilbakemelding |
 | `site/` | det ferdige nettstedet, lages av `build.R` |
 
 `STORTING_DATA`, `SITE_DIR`, `RATINGS_DIR` og `RATED_FROM` overstyrer standardvalgene.
@@ -54,6 +53,12 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
 - Alle 360 referanser ble kontrollert 23.12.2026, 359 mot Crossref og OpenAlex og én rapport hos oppdragsgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
 - Prosent vises fra 10 vurderbare tiltak (`MIN_RATED` i `web/app.js`).
+
+## Tilbakemeldinger
+
+Siden Tilbakemelding lenker til et privat skjema. Adressen står i `FEEDBACK_FORM` øverst i `web/app.js`. Er den tom, sier siden at skjemaet åpner snart.
+Skjemaet må ha et tekstspørsmål med kodeboknavnet `tiltak`, så fyller lenken under hver vurdering det ut.
+Svar og eksportfiler skal aldri ligge i dette repoet eller på nettstedet.
 
 ## Evidensindeksen
 

@@ -23,6 +23,8 @@ const REASON = {
 };
 const STATE = { decided: "ferdigbehandlet", "in committee": "til behandling i komité", received: "mottatt", withdrawn: "trukket" };
 const MIN_RATED = 10;
+// Address of the feedback form, for example "https://nettskjema.no/a/123456"
+const FEEDBACK_FORM = "";
 const main = document.getElementById("main");
 let people, proposals, assessments, sources, meta, index, byId, personBySlug, reasoning;
 
@@ -534,22 +536,20 @@ function method() {
     <section class="wrap"><h2>Kontroll som gjenstår</h2><dl>${checks.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>`;
 }
 
-// Readers write in GitHub Issues. The forms are in .github/ISSUE_TEMPLATE and open only on the public site.
-const REPO = "https://github.com/torewig/evidensbasertpolitikk", isPublic = location.hostname === "torewig.github.io";
-const issueLink = (form, fields = {}) => `${REPO}/issues/new?${new URLSearchParams({ template: form + ".yml", ...fields })}`;
-const reportLink = (p, m) => `<p class="small report"><a href="${isPublic ? esc(issueLink("feil", { title: `[Feil] ${p.reference}, tiltak ${m.no}`, tiltak: `${p.title}\n${p.reference}, tiltak ${m.no}\n${location.origin}${location.pathname}#proposal-${p.id}` })) : "#feedback"}">Meld feil i denne vurderingen</a></p>`;
+// Readers' comments go to a private form. FEEDBACK_FORM is empty until the form exists.
+// Nettskjema fills in the question with the codebook name "tiltak" from the address.
+const reportLink = (p, m) => `<p class="small report"><a href="${FEEDBACK_FORM ? esc(`${FEEDBACK_FORM}?CBtiltak=${encodeURIComponent(`${p.reference}, tiltak ${m.no} (${p.id})`)}`) : "#feedback"}">Meld feil i denne vurderingen</a></p>`;
 function feedback() {
-  const open = (form, label) => isPublic ? `<a class="button" href="${issueLink(form)}">${label}</a>` : `<span class="button off">${label}</span>`;
   main.innerHTML = `<div class="top"><div class="wrap"><h1>Tilbakemelding</h1>
       <p>Har du funnet en feil, eller har du et forslag til hvordan nettsiden kan bli bedre? Skriv en kommentar, så går Claude gjennom den.</p>
-      ${isPublic ? "" : `<p><strong>Skjemaene åpner når nettsiden er offentlig på GitHub.</strong> Denne utgaven kan ikke ta imot kommentarer.</p>`}</div></div>
-    <section class="wrap"><div class="two"><div class="panel"><h2>Feil i en vurdering</h2><p>For eksempel en studie som mangler, er misforstått eller er plassert på feil nivå. Lenk gjerne til studien.</p><p>${open("feil", "Meld en feil")}</p><p class="small">Du kan også bruke lenken «Meld feil i denne vurderingen» under hvert tiltak. Da er tiltaket fylt inn.</p></div>
-      <div class="panel"><h2>Forslag til forbedring</h2><p>For eksempel noe som er uklart, mangler eller burde vært gjort på en annen måte.</p><p>${open("forslag", "Foreslå en forbedring")}</p></div></div></section>
+      ${FEEDBACK_FORM ? `<p class="actions"><a class="button" href="${esc(FEEDBACK_FORM)}">Skriv en kommentar</a></p>` : `<p><strong>Skjemaet åpner snart.</strong> Foreløpig kan siden ikke ta imot kommentarer.</p>`}</div></div>
+    <section class="wrap"><h2>Hva du kan skrive om</h2>
+      <dl><dt>Feil i en vurdering</dt><dd>For eksempel en studie som mangler, er misforstått eller er plassert på feil nivå. Lenk gjerne til studien. Bruker du lenken «Meld feil i denne vurderingen» under et tiltak, er tiltaket fylt inn.</dd>
+      <dt>Forslag til forbedring</dt><dd>For eksempel noe som er uklart, mangler eller burde vært gjort på en annen måte.</dd></dl></section>
     <section class="wrap"><h2>Hva som skjer med kommentaren</h2>
-      <dl><dt>Den er offentlig</dt><dd>Kommentarene ligger på GitHub, og du trenger en konto der. Alle kan lese dem og se brukernavnet ditt. Ikke skriv personlige opplysninger.</dd>
-      <dt>Claude vurderer den</dt><dd>Hver uke leser KI-modellen nye kommentarer, slår opp studiene de viser til og prøver påstandene mot de <a href="#method">samme reglene</a> som vurderingene.</dd>
-      <dt>Et menneske bestemmer</dt><dd>Claude gir en anbefaling til Tore Wig, som avgjør om noe skal endres. En kommentar endrer aldri en vurdering av seg selv.</dd></dl>
-      ${isPublic ? `<p style="margin-top:20px"><a href="${REPO}/issues?q=is%3Aissue">Les kommentarene som har kommet inn</a></p>` : ""}</section>`;
+      <dl><dt>Den er ikke offentlig</dt><dd>Kommentarene legges ikke ut. De leses av Tore Wig og av Claude, en KI-modell fra Anthropic. Du trenger ikke oppgi navn. Ikke skriv personlige opplysninger.</dd>
+      <dt>Claude vurderer den</dt><dd>KI-modellen slår opp studiene du viser til og prøver påstanden mot de <a href="#method">samme reglene</a> som vurderingene.</dd>
+      <dt>Et menneske bestemmer</dt><dd>Claude gir en anbefaling til Tore Wig, som avgjør om noe skal endres. En kommentar endrer aldri en vurdering av seg selv.</dd></dl></section>`;
 }
 
 const missing = () => { main.innerHTML = `<div class="wrap load"><h1>Fant ikke siden</h1><p>Personen eller forslaget kan ha gått ut av Stortingets data. <a href="#home">Gå til forsiden</a></p></div>`; };

@@ -132,4 +132,4 @@ section .tags+p{margin-top:12px}
 .levels li{border-left:10px solid var(--ink);padding:8px 14px;margin-bottom:6px;background:var(--tint)}
 .levels li[data-l="2"]{border-color:color-mix(in srgb,var(--ink) 70%,var(--bg))}.levels li[data-l="3"]{border-color:color-mix(in srgb,var(--ink) 42%,var(--bg))}.levels li[data-l="4"]{border-color:color-mix(in srgb,var(--ink) 20%,var(--bg))}.levels li[data-l="0"]{border-left:10px dotted var(--soft)}
 .levels span,.levels strong{display:block}
-.button.off{display:inline-block;color:var(--soft);border-color:var(--rule)}.report{margin:8px 0 0}
+.report{margin:8px 0 0}
