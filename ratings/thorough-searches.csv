@@ -1,61 +1,491 @@
-assessment,searches,date
-aldersgrense,4,2026-12-23
-anbudut,4,2026-12-23
-avlast,4,2026-12-23
-avstand,6,2026-12-23
-bevaepning,6,2026-12-23
-bingo,4,2026-12-23
-brukerrom,3,2026-12-23
-bvkapasitet,4,2026-12-23
-bvkommers,3,2026-12-23
-bvmentor,3,2026-12-23
-byggkrav,5,2026-12-23
-byggstyring,4,2026-12-23
-datainnsyn,3,2026-12-23
-datasenter,3,2026-12-23
-dps,3,2026-12-23
-ecall,3,2026-12-23
-ehandel,3,2026-12-23
-fgmhelse,4,2026-12-23
-flytoget,3,2026-12-23
-forskrisiko,4,2026-12-23
-fruktmva,3,2026-12-23
-fysio,3,2026-12-23
-handlingsrom,3,2026-12-23
-henteekteskap,5,2026-12-23
-hurtigbat,4,2026-12-23
-innleie,7,2026-12-23
-intkontrakt,4,2026-12-23
-intkrav,3,2026-12-23
-kjoreseddel,3,2026-12-23
-kontantstotte,5,2026-12-23
-kredittvarsel,4,2026-12-23
-lager,4,2026-12-23
-lokalsh,5,2026-12-23
-marintvern,4,2026-12-23
-matfremme,3,2026-12-23
-matlager,4,2026-12-23
-mentorjm,3,2026-12-23
-mobilransak,4,2026-12-23
-mobilvei,5,2026-12-23
-nattarbeid,5,2026-12-23
-navoppf,3,2026-12-23
-nettkons,3,2026-12-23
-nettleser,4,2026-12-23
-nyutdkrav,5,2026-12-23
-offklima,3,2026-12-23
-oppholdtap,4,2026-12-23
-plattform,6,2026-12-23
-plattformrapport,3,2026-12-23
-pornoalder,5,2026-12-23
-prisrad,3,2026-12-23
-reparmva,3,2026-12-23
-revisjon,4,2026-12-23
-sexkjopny,6,2026-12-23
-skattefunn,3,2026-12-23
-sommertiltak,4,2026-12-23
-sondag,5,2026-12-23
-strengere,4,2026-12-23
-tilskuddtrafikk,3,2026-12-23
-vakapo,3,2026-12-23
-vannrev,3,2026-12-23
+﻿assessment,searches,date,old_direction,blind_direction
+aldersgrense,4,2026-12-23,Supports,Supports
+anbudut,4,2026-12-23,Too little evidence,Mixed
+avlast,4,2026-12-23,Too little evidence,Too little evidence
+avstand,6,2026-12-23,Too little evidence,Too little evidence
+bevaepning,6,2026-12-23,Too little evidence,Too little evidence
+bingo,4,2026-12-23,Too little evidence,Too little evidence
+brukerrom,3,2026-12-23,Mixed,Mixed
+bvkapasitet,4,2026-12-23,Too little evidence,Too little evidence
+bvkommers,7,2026-12-23,Supports,Supports
+bvmentor,3,2026-12-23,Too little evidence,Mixed
+byggkrav,5,2026-12-23,Supports,Too little evidence
+byggstyring,4,2026-12-23,Too little evidence,Supports
+datainnsyn,3,2026-12-23,Too little evidence,Too little evidence
+datasenter,6,2026-12-23,Too little evidence,Too little evidence
+dps,3,2026-12-23,Supports,Supports
+ecall,6,2026-12-23,Too little evidence,Too little evidence
+ehandel,3,2026-12-23,Supports,Mixed
+fgmhelse,4,2026-12-23,Too little evidence,Too little evidence
+flytoget,3,2026-12-23,Too little evidence,Too little evidence
+forskrisiko,4,2026-12-23,Too little evidence,Too little evidence
+fruktmva,3,2026-12-23,Supports,Supports
+fysio,3,2026-12-23,Too little evidence,Mixed
+handlingsrom,3,2026-12-23,Too little evidence,Too little evidence
+henteekteskap,8,2026-12-23,Too little evidence,Too little evidence
+hurtigbat,4,2026-12-23,Too little evidence,Too little evidence
+innleie,7,2026-12-23,Mixed,Mixed
+intkontrakt,4,2026-12-23,Too little evidence,Too little evidence
+intkrav,3,2026-12-23,Mixed,Mixed
+kjoreseddel,3,2026-12-23,Too little evidence,Supports
+kontantstotte,5,2026-12-23,Supports,Supports
+kredittvarsel,4,2026-12-23,Too little evidence,Too little evidence
+lager,4,2026-12-23,Supports,Too little evidence
+lokalsh,10,2026-12-23,Mixed,Mixed
+marintvern,4,2026-12-23,Supports,Supports
+matfremme,3,2026-12-23,Supports,Supports
+matlager,4,2026-12-23,Too little evidence,Too little evidence
+mentorjm,3,2026-12-23,Too little evidence,Supports
+mobilransak,4,2026-12-23,Too little evidence,Too little evidence
+mobilvei,5,2026-12-23,Too little evidence,Too little evidence
+nattarbeid,5,2026-12-23,Supports,Supports
+navoppf,3,2026-12-23,Mixed,Supports
+nettkons,6,2026-12-23,Too little evidence,Too little evidence
+nettleser,4,2026-12-23,Too little evidence,Too little evidence
+nyutdkrav,5,2026-12-23,Too little evidence,Too little evidence
+offklima,3,2026-12-23,Too little evidence,Too little evidence
+oppholdtap,4,2026-12-23,Too little evidence,Too little evidence
+plattform,6,2026-12-23,Too little evidence,Too little evidence
+plattformrapport,3,2026-12-23,Too little evidence,Too little evidence
+pornoalder,5,2026-12-23,Mixed,Mixed
+prisrad,3,2026-12-23,Too little evidence,Too little evidence
+reparmva,3,2026-12-23,Too little evidence,Too little evidence
+revisjon,4,2026-12-23,Too little evidence,Mixed
+sexkjopny,6,2026-12-23,Too little evidence,Supports
+skattefunn,3,2026-12-23,Supports,Supports
+sommertiltak,4,2026-12-23,Too little evidence,Too little evidence
+sondag,5,2026-12-23,Supports,Supports
+strengere,8,2026-12-23,Too little evidence,Mixed
+tilskuddtrafikk,3,2026-12-23,Too little evidence,Supports
+vakapo,3,2026-12-23,Supports,Supports
+vannrev,6,2026-12-23,Too little evidence,Too little evidence
+realfagplass,3,2026-12-23,Too little evidence,Too little evidence
+rekonstruksjon,8,2026-12-23,Too little evidence,Too little evidence
+gjodsel,3,2026-12-23,Too little evidence,Too little evidence
+solandre,3,2026-12-23,Too little evidence,Too little evidence
+terskel,3,2026-12-23,Too little evidence,Too little evidence
+oremerk,3,2026-12-23,Too little evidence,Too little evidence
+inndragning,3,2026-12-23,Too little evidence,Too little evidence
+audref,4,2026-12-23,Too little evidence,Too little evidence
+datakonsesjon,3,2026-12-23,Too little evidence,Too little evidence
+reklamefri,4,2026-12-23,Too little evidence,Too little evidence
+forsvarvakt,7,2026-12-23,Too little evidence,Too little evidence
+cbam,3,2026-12-23,Too little evidence,Too little evidence
+engangsavgift,3,2026-12-23,Too little evidence,Too little evidence
+kieksamen,4,2026-12-23,Too little evidence,Supports
+teachfirst,5,2026-12-23,Too little evidence,Mixed
+mtb,3,2026-12-23,Too little evidence,Too little evidence
+aapunge,3,2026-12-23,Too little evidence,Too little evidence
+sykkelkurs,3,2026-12-23,Too little evidence,Too little evidence
+uro,3,2026-12-23,Too little evidence,Supports
+smakraftskatt,7,2026-12-23,Too little evidence,Too little evidence
+ledsager,4,2026-12-23,Too little evidence,Too little evidence
+nikotintak,3,2026-12-23,Too little evidence,Too little evidence
+kosm,3,2026-12-23,Too little evidence,Too little evidence
+retn,4,2026-12-23,Too little evidence,Supports
+leievern,5,2026-12-23,Too little evidence,Too little evidence
+taxikval,3,2026-12-23,Too little evidence,Too little evidence
+direktenav,4,2026-12-23,Too little evidence,Too little evidence
+ccsplattform,6,2026-12-23,Too little evidence,Too little evidence
+parorende,4,2026-12-23,Too little evidence,Supports
+kontaktforbud,3,2026-12-23,Too little evidence,Mixed
+hurtigspor,3,2026-12-23,Too little evidence,Too little evidence
+rsv,3,2026-12-23,Supports,Supports
+multirang,3,2026-12-23,Too little evidence,Too little evidence
+sexhjelp,6,2026-12-23,Too little evidence,Too little evidence
+skogfond,3,2026-12-23,Too little evidence,Too little evidence
+apnestd,3,2026-12-23,Too little evidence,Too little evidence
+involvering,3,2026-12-23,Too little evidence,Too little evidence
+gronneobl,3,2026-12-23,Too little evidence,Too little evidence
+grossist,3,2026-12-23,Too little evidence,Too little evidence
+yvei,3,2026-12-23,Too little evidence,Too little evidence
+apentog,3,2026-12-23,Too little evidence,Too little evidence
+phsvandel,3,2026-12-23,Too little evidence,Too little evidence
+politi,3,2026-12-23,Supports,Mixed
+seksuker,3,2026-12-23,Too little evidence,Supports
+sparkefortau,3,2026-12-23,Too little evidence,Too little evidence
+tariffkrav,3,2026-12-23,Too little evidence,Too little evidence
+helikopter,3,2026-12-23,Too little evidence,Too little evidence
+fostermentor,3,2026-12-23,Too little evidence,Too little evidence
+kapstraff,3,2026-12-23,Too little evidence,Too little evidence
+direktetildeling,3,2026-12-23,Too little evidence,Mixed
+miljofleks,3,2026-12-23,Too little evidence,Too little evidence
+matmoms,3,2026-12-23,Too little evidence,Supports
+minstepris,3,2026-12-23,Too little evidence,Too little evidence
+droneskydata,3,2026-12-23,Too little evidence,Too little evidence
+sneipkampanje,3,2026-12-23,Too little evidence,Too little evidence
+kyivkontor,3,2026-12-23,Too little evidence,Supports
+hvalguide,3,2026-12-23,Too little evidence,Too little evidence
+statssky,3,2026-12-23,Too little evidence,Too little evidence
+enova,6,2026-12-23,Too little evidence,Supports
+gratisbhg,7,2026-12-23,Mixed,Supports
+foreleggreg,3,2026-12-23,Too little evidence,Too little evidence
+co2utsett,3,2026-12-23,Too little evidence,Contradicts
+helge,3,2026-12-23,Too little evidence,Too little evidence
+medinvest,5,2026-12-23,Mixed,Mixed
+psykvold,3,2026-12-23,Too little evidence,Too little evidence
+skolepenger,3,2026-12-23,Supports,Supports
+sexnett,5,2026-12-23,Too little evidence,Too little evidence
+balkong,3,2026-12-23,Too little evidence,Too little evidence
+husbanklan,3,2026-12-23,Too little evidence,Mixed
+politibonus,5,2026-12-23,Too little evidence,Too little evidence
+samordning,3,2026-12-23,Too little evidence,Mixed
+clare,3,2026-12-23,Too little evidence,Too little evidence
+tilsyn,6,2026-12-23,Too little evidence,Too little evidence
+vindbistand,3,2026-12-23,Too little evidence,Too little evidence
+vedlikehold,3,2026-12-23,Too little evidence,Mixed
+los,3,2026-12-23,Too little evidence,Too little evidence
+bomrabatt,4,2026-12-23,Too little evidence,Too little evidence
+pepp,3,2026-12-23,Too little evidence,Too little evidence
+forskutt,3,2026-12-23,Too little evidence,Too little evidence
+kredittreklame,7,2026-12-23,Too little evidence,Too little evidence
+drivlager,3,2026-12-23,Too little evidence,Too little evidence
+overvann,3,2026-12-23,Too little evidence,Too little evidence
+fylke,3,2026-12-23,Too little evidence,Too little evidence
+gratismed,5,2026-12-23,Supports,Mixed
+skjultkamera,3,2026-12-23,Too little evidence,Too little evidence
+landbruksgebyr,3,2026-12-23,Mixed,Too little evidence
+foreldelse,3,2026-12-23,Too little evidence,Too little evidence
+bransje,7,2026-12-23,Too little evidence,Too little evidence
+grunder,4,2026-12-23,Too little evidence,Supports
+trostilsyn,3,2026-12-23,Too little evidence,Too little evidence
+pressrett,3,2026-12-23,Too little evidence,Contradicts
+internat,3,2026-12-23,Too little evidence,Too little evidence
+ungnemnd,6,2026-12-23,Too little evidence,Mixed
+barnetrygd,3,2026-12-23,Mixed,Mixed
+eukontroll,3,2026-12-23,Too little evidence,Too little evidence
+bvregion,3,2026-12-23,Too little evidence,Too little evidence
+piggdekk,3,2026-12-23,Mixed,Contradicts
+mineralselskap,3,2026-12-23,Too little evidence,Too little evidence
+strominfo,5,2026-12-23,Too little evidence,Too little evidence
+foreldrematte,3,2026-12-23,Too little evidence,Supports
+ungenabolag,3,2026-12-23,Too little evidence,Too little evidence
+gardssalg,6,2026-12-23,Too little evidence,Supports
+fossilrekl,3,2026-12-23,Too little evidence,Too little evidence
+kontant,3,2026-12-23,Too little evidence,Too little evidence
+barnepl,3,2026-12-23,Too little evidence,Too little evidence
+nettdigi,3,2026-12-23,Too little evidence,Too little evidence
+valgfag,3,2026-12-23,Too little evidence,Too little evidence
+korttid,7,2026-12-23,Supports,Supports
+startlan,4,2026-12-23,Too little evidence,Too little evidence
+ips,3,2026-12-23,Too little evidence,Too little evidence
+praksis,3,2026-12-23,Too little evidence,Too little evidence
+karantene,3,2026-12-23,Too little evidence,Too little evidence
+ambregul,3,2026-12-23,Too little evidence,Too little evidence
+co2kompkrav,3,2026-12-23,Too little evidence,Too little evidence
+bestrid,3,2026-12-23,Too little evidence,Too little evidence
+avverge,3,2026-12-23,Too little evidence,Too little evidence
+farm,6,2026-12-23,Too little evidence,Supports
+plattformansvar,3,2026-12-23,Too little evidence,Too little evidence
+svindeldeling,7,2026-12-23,Too little evidence,Too little evidence
+fosterprivat,3,2026-12-23,Too little evidence,Too little evidence
+rapportlette,3,2026-12-23,Too little evidence,Supports
+forsvarsforsyning,3,2026-12-23,Too little evidence,Too little evidence
+bvbemanning,3,2026-12-23,Too little evidence,Too little evidence
+delbetaling,4,2026-12-23,Too little evidence,Too little evidence
+bvkontrakt,3,2026-12-23,Too little evidence,Too little evidence
+beravt,3,2026-12-23,Too little evidence,Too little evidence
+fjernbutikk,3,2026-12-23,Too little evidence,Too little evidence
+navdeling,5,2026-12-23,Too little evidence,Mixed
+laerling,4,2026-12-23,Too little evidence,Too little evidence
+altapoliti,3,2026-12-23,Too little evidence,Too little evidence
+miljopastand,3,2026-12-23,Too little evidence,Too little evidence
+frister,7,2026-12-23,Too little evidence,Too little evidence
+makspris,3,2026-12-23,Too little evidence,Too little evidence
+pci,3,2026-12-23,Supports,Supports
+stromnaring,7,2026-12-23,Too little evidence,Too little evidence
+drosjesentral,3,2026-12-23,Too little evidence,Too little evidence
+tobakkstraff,3,2026-12-23,Too little evidence,Too little evidence
+innfartsparkering,3,2026-12-23,Too little evidence,Mixed
+alder18,3,2026-12-23,Too little evidence,Too little evidence
+laererkarriere,3,2026-12-23,Too little evidence,Too little evidence
+taxfree,3,2026-12-23,Too little evidence,Too little evidence
+sosialsats,3,2026-12-23,Mixed,Mixed
+fyrverkeri,3,2026-12-23,Too little evidence,Supports
+kredittsjekk,7,2026-12-23,Too little evidence,Too little evidence
+bht,3,2026-12-23,Supports,Too little evidence
+abort,3,2026-12-23,Supports,Supports
+jobbsjansen,3,2026-12-23,Too little evidence,Mixed
+solskatt,4,2026-12-23,Too little evidence,Supports
+naturskog,3,2026-12-23,Supports,Supports
+voldtsek,3,2026-12-23,Too little evidence,Too little evidence
+arbavg16,3,2026-12-23,Too little evidence,Supports
+bhgspes,3,2026-12-23,Too little evidence,Too little evidence
+pstmidler,3,2026-12-23,Too little evidence,Too little evidence
+kontrollstraff,3,2026-12-23,Too little evidence,Too little evidence
+fjernvarme,6,2026-12-23,Too little evidence,Too little evidence
+omradesats,3,2026-12-23,Mixed,Mixed
+voldtrom,3,2026-12-23,Too little evidence,Too little evidence
+sky,3,2026-12-23,Too little evidence,Too little evidence
+nikpose,3,2026-12-23,Too little evidence,Too little evidence
+investorfradrag,3,2026-12-23,Mixed,Mixed
+tolk,3,2026-12-23,Too little evidence,Too little evidence
+timetak,9,2026-12-23,Too little evidence,Too little evidence
+flereleger,3,2026-12-23,Too little evidence,Too little evidence
+risikokapital,3,2026-12-23,Too little evidence,Too little evidence
+rapportkutt,3,2026-12-23,Too little evidence,Too little evidence
+utflukt,4,2026-12-23,Too little evidence,Supports
+fjernund,3,2026-12-23,Too little evidence,Too little evidence
+turnus,5,2026-12-23,Too little evidence,Too little evidence
+miljofart,3,2026-12-23,Supports,Supports
+falskid,3,2026-12-23,Too little evidence,Too little evidence
+ekstraskatt,5,2026-12-23,Too little evidence,Too little evidence
+vinterfart,5,2026-12-23,Supports,Supports
+avhopper,3,2026-12-23,Too little evidence,Too little evidence
+laererspes,3,2026-12-23,Too little evidence,Supports
+fossilfyr,3,2026-12-23,Too little evidence,Too little evidence
+laereplan,3,2026-12-23,Too little evidence,Too little evidence
+ask,3,2026-12-23,Too little evidence,Too little evidence
+arbplan,3,2026-12-23,Too little evidence,Supports
+fta,3,2026-12-23,Supports,Supports
+prospekt,3,2026-12-23,Too little evidence,Mixed
+frihandel,3,2026-12-23,Too little evidence,Too little evidence
+tilskuddutleie,5,2026-12-23,Too little evidence,Mixed
+alarmung,7,2026-12-23,Too little evidence,Too little evidence
+gevinstandel,4,2026-12-23,Too little evidence,Supports
+inkasso,3,2026-12-23,Too little evidence,Too little evidence
+bvtilsyn,3,2026-12-23,Too little evidence,Too little evidence
+havbunn,3,2026-12-23,Too little evidence,Too little evidence
+garanti,3,2026-12-23,Supports,Supports
+havbrukbat,3,2026-12-23,Too little evidence,Too little evidence
+mvaref,3,2026-12-23,Too little evidence,Too little evidence
+bpa,3,2026-12-23,Too little evidence,Too little evidence
+trainee,3,2026-12-23,Too little evidence,Too little evidence
+fysiskinngrep,3,2026-12-23,Too little evidence,Too little evidence
+anmelde,4,2026-12-23,Too little evidence,Too little evidence
+frilek,6,2026-12-23,Too little evidence,Supports
+smr,3,2026-12-23,Too little evidence,Too little evidence
+enslfradrag,4,2026-12-23,Too little evidence,Supports
+gebyrtak,3,2026-12-23,Too little evidence,Too little evidence
+nettsikkerhet,3,2026-12-23,Too little evidence,Too little evidence
+asylforordning,6,2026-12-23,Too little evidence,Too little evidence
+nettleie,3,2026-12-23,Too little evidence,Too little evidence
+omgaelse,3,2026-12-23,Too little evidence,Too little evidence
+mbenhet,3,2026-12-23,Too little evidence,Supports
+fremdrift,3,2026-12-23,Too little evidence,Too little evidence
+ib,3,2026-12-23,Too little evidence,Too little evidence
+kimerking,3,2026-12-23,Too little evidence,Too little evidence
+turistavgift,3,2026-12-23,Too little evidence,Too little evidence
+dognreh,4,2026-12-23,Too little evidence,Supports
+digitalbygg,3,2026-12-23,Too little evidence,Too little evidence
+bymerking,3,2026-12-23,Too little evidence,Supports
+malerplan,3,2026-12-23,Too little evidence,Too little evidence
+bbolig,3,2026-12-23,Too little evidence,Too little evidence
+sexbot,3,2026-12-23,Too little evidence,Too little evidence
+retursenter,3,2026-12-23,Too little evidence,Mixed
+oppgjorstid,3,2026-12-23,Too little evidence,Too little evidence
+bosettstopp,3,2026-12-23,Too little evidence,Mixed
+fravaer,3,2026-12-23,Too little evidence,Too little evidence
+grensescreening,6,2026-12-23,Too little evidence,Too little evidence
+intensiv,3,2026-12-23,Supports,Supports
+sekundar,3,2026-12-23,Too little evidence,Too little evidence
+barnetrygdtap,3,2026-12-23,Too little evidence,Too little evidence
+gronninnkjop,3,2026-12-23,Too little evidence,Supports
+barselplan,6,2026-12-23,Too little evidence,Supports
+krypto,3,2026-12-23,Too little evidence,Supports
+als,3,2026-12-23,Too little evidence,Too little evidence
+eksportkutt,3,2026-12-23,Too little evidence,Too little evidence
+gruvefjord,3,2026-12-23,Supports,Supports
+solbatteri,3,2026-12-23,Too little evidence,Supports
+sokkelel,3,2026-12-23,Too little evidence,Too little evidence
+kinabuss,3,2026-12-23,Too little evidence,Too little evidence
+kobling,3,2026-12-23,Too little evidence,Too little evidence
+entusiast,3,2026-12-23,Too little evidence,Too little evidence
+ammehjelp,3,2026-12-23,Supports,Supports
+smarttelefon,3,2026-12-23,Mixed,Too little evidence
+bankkonto,3,2026-12-23,Too little evidence,Too little evidence
+solidar,3,2026-12-23,Too little evidence,Too little evidence
+vindeie,3,2026-12-23,Too little evidence,Too little evidence
+kjernekomp,3,2026-12-23,Too little evidence,Too little evidence
+elevopplysninger,3,2026-12-23,Too little evidence,Too little evidence
+familiegj,4,2026-12-23,Too little evidence,Too little evidence
+utvisning,3,2026-12-23,Too little evidence,Mixed
+oljeleting,7,2026-12-23,Too little evidence,Too little evidence
+torv,3,2026-12-23,Too little evidence,Supports
+kunstki,3,2026-12-23,Too little evidence,Too little evidence
+samdrift,3,2026-12-23,Too little evidence,Too little evidence
+tilfl,6,2026-12-23,Too little evidence,Too little evidence
+enovafisk,3,2026-12-23,Too little evidence,Too little evidence
+avis,3,2026-12-23,Too little evidence,Too little evidence
+natural,3,2026-12-23,Mixed,Mixed
+nasjprover,3,2026-12-23,Too little evidence,Mixed
+overgarb,3,2026-12-23,Too little evidence,Supports
+naturvern,3,2026-12-23,Too little evidence,Supports
+taxi,3,2026-12-23,Mixed,Supports
+simulator,3,2026-12-23,Supports,Too little evidence
+datautvinning,3,2026-12-23,Too little evidence,Supports
+bomkostnad,3,2026-12-23,Too little evidence,Too little evidence
+skogregler,3,2026-12-23,Too little evidence,Too little evidence
+kystgods,3,2026-12-23,Too little evidence,Too little evidence
+samtykke,3,2026-12-23,Too little evidence,Too little evidence
+generalist,3,2026-12-23,Too little evidence,Too little evidence
+vindkommune,6,2026-12-23,Too little evidence,Too little evidence
+startoff,4,2026-12-23,Supports,Too little evidence
+narkohund,4,2026-12-23,Too little evidence,Too little evidence
+togvedl,3,2026-12-23,Too little evidence,Too little evidence
+sosialkontroll,3,2026-12-23,Too little evidence,Too little evidence
+entilen,3,2026-12-23,Supports,Supports
+vakpam,3,2026-12-23,Supports,Supports
+kremasjon,3,2026-12-23,Too little evidence,Too little evidence
+navvedtak,3,2026-12-23,Too little evidence,Too little evidence
+pickup,3,2026-12-23,Too little evidence,Too little evidence
+utnytting,3,2026-12-23,Too little evidence,Too little evidence
+legepraksis,3,2026-12-23,Supports,Supports
+trygdinst,3,2026-12-23,Too little evidence,Too little evidence
+diglotteri,3,2026-12-23,Too little evidence,Too little evidence
+kartlegging,6,2026-12-23,Too little evidence,Supports
+rekkefolge,3,2026-12-23,Too little evidence,Supports
+handelsskikk,3,2026-12-23,Too little evidence,Too little evidence
+ungnatt,7,2026-12-23,Too little evidence,Too little evidence
+kommbolig,3,2026-12-23,Too little evidence,Too little evidence
+kjernereg,3,2026-12-23,Too little evidence,Too little evidence
+nettko,3,2026-12-23,Too little evidence,Too little evidence
+skriveprove,3,2026-12-23,Too little evidence,Too little evidence
+arbavg,3,2026-12-23,Supports,Supports
+klimakrav,6,2026-12-23,Too little evidence,Supports
+biofyll,3,2026-12-23,Too little evidence,Too little evidence
+tilbakevending,9,2026-12-23,Too little evidence,Too little evidence
+hmskort,6,2026-12-23,Too little evidence,Too little evidence
+likep,3,2026-12-23,Too little evidence,Mixed
+apenhetsregister,3,2026-12-23,Too little evidence,Too little evidence
+fosterrett,4,2026-12-23,Too little evidence,Too little evidence
+opsjon,3,2026-12-23,Too little evidence,Supports
+bvkrav,6,2026-12-23,Too little evidence,Too little evidence
+vektgrense,3,2026-12-23,Too little evidence,Too little evidence
+bvattest,3,2026-12-23,Too little evidence,Too little evidence
+klimabelonning,3,2026-12-23,Too little evidence,Too little evidence
+lngkrav,3,2026-12-23,Too little evidence,Too little evidence
+familieregler,8,2026-12-23,Too little evidence,Too little evidence
+laeremsenter,3,2026-12-23,Too little evidence,Too little evidence
+soldeling,3,2026-12-23,Too little evidence,Supports
+barneinngrep,7,2026-12-23,Too little evidence,Too little evidence
+normfleks,3,2026-12-23,Too little evidence,Mixed
+oljeco2,7,2026-12-23,Too little evidence,Too little evidence
+co2opp,7,2026-12-23,Too little evidence,Too little evidence
+foreldretap,3,2026-12-23,Too little evidence,Too little evidence
+lukket,7,2026-12-23,Too little evidence,Contradicts
+hvalkontroll,3,2026-12-23,Too little evidence,Too little evidence
+forsvarsplan,3,2026-12-23,Too little evidence,Too little evidence
+dokkrav,3,2026-12-23,Too little evidence,Too little evidence
+kibriller,3,2026-12-23,Too little evidence,Too little evidence
+ccsavfall,3,2026-12-23,Too little evidence,Too little evidence
+brukmva,4,2026-12-23,Too little evidence,Too little evidence
+miljokrim,6,2026-12-23,Mixed,Too little evidence
+forbil,3,2026-12-23,Too little evidence,Too little evidence
+krymp,3,2026-12-23,Too little evidence,Too little evidence
+bsu,3,2026-12-23,Too little evidence,Supports
+eiendomsskatt,3,2026-12-23,Too little evidence,Too little evidence
+entrepren,4,2026-12-23,Too little evidence,Too little evidence
+poli,6,2026-12-23,Supports,Too little evidence
+norskmat,3,2026-12-23,Too little evidence,Too little evidence
+sykkelvei,3,2026-12-23,Too little evidence,Too little evidence
+nettleiefritak,3,2026-12-23,Too little evidence,Too little evidence
+mengdegrense,3,2026-12-23,Too little evidence,Mixed
+saerskilt,3,2026-12-23,Too little evidence,Too little evidence
+rekrannonser,3,2026-12-23,Too little evidence,Too little evidence
+pauserom,3,2026-12-23,Too little evidence,Too little evidence
+papirkrav,3,2026-12-23,Too little evidence,Too little evidence
+produksjonsomrade,3,2026-12-23,Too little evidence,Too little evidence
+nussir,3,2026-12-23,Too little evidence,Too little evidence
+veinormaler,3,2026-12-23,Too little evidence,Too little evidence
+nettvilkar,3,2026-12-23,Too little evidence,Too little evidence
+co2avg,3,2026-12-23,Supports,Supports
+rifter,3,2026-12-23,Supports,Supports
+kreftreh,3,2026-12-23,Too little evidence,Supports
+bortvis,3,2026-12-23,Supports,Too little evidence
+internatmakt,3,2026-12-23,Too little evidence,Too little evidence
+legemiddelrapport,3,2026-12-23,Too little evidence,Too little evidence
+gammelvei,3,2026-12-23,Too little evidence,Too little evidence
+realfagarena,3,2026-12-23,Too little evidence,Mixed
+medvirk,3,2026-12-23,Too little evidence,Too little evidence
+politimaal,3,2026-12-23,Too little evidence,Too little evidence
+papirbok,3,2026-12-23,Supports,Supports
+transportpoliti,7,2026-12-23,Too little evidence,Too little evidence
+flerepoliti,8,2026-12-23,Supports,Supports
+gasskraft,3,2026-12-23,Too little evidence,Too little evidence
+avfallco2,3,2026-12-23,Too little evidence,Too little evidence
+kinabil,3,2026-12-23,Too little evidence,Too little evidence
+dialog,3,2026-12-23,Too little evidence,Mixed
+laerer3,3,2026-12-23,Too little evidence,Too little evidence
+boligbonus,3,2026-12-23,Too little evidence,Too little evidence
+praksisuh,3,2026-12-23,Supports,Mixed
+nysno,3,2026-12-23,Too little evidence,Too little evidence
+smakraft,3,2026-12-23,Too little evidence,Too little evidence
+samkjoringrabatt,4,2026-12-23,Too little evidence,Too little evidence
+sondagrad,3,2026-12-23,Too little evidence,Too little evidence
+vaktid,3,2026-12-23,Too little evidence,Too little evidence
+film,3,2026-12-23,Too little evidence,Too little evidence
+alkprod,3,2026-12-23,Too little evidence,Too little evidence
+psykamb,3,2026-12-23,Too little evidence,Mixed
+kommsammen,3,2026-12-23,Mixed,Contradicts
+reisegaranti,3,2026-12-23,Too little evidence,Too little evidence
+utdkv,3,2026-12-23,Too little evidence,Too little evidence
+fgmforebygg,3,2026-12-23,Too little evidence,Mixed
+vindtak,3,2026-12-23,Too little evidence,Too little evidence
+co2infra,3,2026-12-23,Too little evidence,Too little evidence
+innsigelse,3,2026-12-23,Too little evidence,Too little evidence
+hurtigfens,3,2026-12-23,Too little evidence,Too little evidence
+fiskeco2,3,2026-12-23,Too little evidence,Too little evidence
+flyplass,3,2026-12-23,Too little evidence,Too little evidence
+komplett,3,2026-12-23,Too little evidence,Too little evidence
+trafikkinfo,3,2026-12-23,Too little evidence,Too little evidence
+reingjerde,3,2026-12-23,Too little evidence,Too little evidence
+bolignorm,5,2026-12-23,Too little evidence,Too little evidence
+veivask,6,2026-12-23,Too little evidence,Mixed
+polplasser,3,2026-12-23,Too little evidence,Too little evidence
+helgeopph,6,2026-12-23,Too little evidence,Too little evidence
+tvangsekt,3,2026-12-23,Too little evidence,Too little evidence
+ammekomp,3,2026-12-23,Too little evidence,Supports
+dnatest,3,2026-12-23,Too little evidence,Too little evidence
+innsparing,3,2026-12-23,Too little evidence,Too little evidence
+benchmark,6,2026-12-23,Supports,Too little evidence
+gjsnitt,3,2026-12-23,Too little evidence,Too little evidence
+utlansregler,3,2026-12-23,Mixed,Too little evidence
+innovasjonkontor,3,2026-12-23,Too little evidence,Too little evidence
+keiser,3,2026-12-23,Too little evidence,Too little evidence
+opprinnelse,3,2026-12-23,Too little evidence,Too little evidence
+norskdata,3,2026-12-23,Too little evidence,Too little evidence
+jaktdrone,3,2026-12-23,Too little evidence,Too little evidence
+bhgsyke,3,2026-12-23,Too little evidence,Mixed
+gevinstkrav,6,2026-12-23,Too little evidence,Too little evidence
+nivadeling,3,2026-12-23,Supports,Supports
+solkrav,3,2026-12-23,Too little evidence,Too little evidence
+faerretimer,3,2026-12-23,Contradicts,Mixed
+aapenkode,3,2026-12-23,Too little evidence,Too little evidence
+egnethet,3,2026-12-23,Too little evidence,Too little evidence
+konkurranse,3,2026-12-23,Too little evidence,Mixed
+markedstilsyn,3,2026-12-23,Too little evidence,Too little evidence
+forkjop,3,2026-12-23,Too little evidence,Too little evidence
+liggetid,3,2026-12-23,Supports,Supports
+oppmerking,3,2026-12-23,Too little evidence,Supports
+fosfor,3,2026-12-23,Too little evidence,Too little evidence
+gjeldsregister,3,2026-12-23,Too little evidence,Too little evidence
+vakfin,3,2026-12-23,Too little evidence,Too little evidence
+fellemerking,3,2026-12-23,Too little evidence,Too little evidence
+bovaer,3,2026-12-23,Too little evidence,Contradicts
+stromvilkar,3,2026-12-23,Too little evidence,Too little evidence
+tidligbarnehage,3,2026-12-23,Supports,Too little evidence
+rushenvis,3,2026-12-23,Too little evidence,Too little evidence
+nyebaner,3,2026-12-23,Too little evidence,Mixed
+kadmium,3,2026-12-23,Too little evidence,Too little evidence
+utstyr,3,2026-12-23,Too little evidence,Too little evidence
+sikkerhetsfengsling,3,2026-12-23,Too little evidence,Too little evidence
+trafikklys,3,2026-12-23,Too little evidence,Too little evidence
+syriaretur,3,2026-12-23,Too little evidence,Too little evidence
+privdps,3,2026-12-23,Too little evidence,Too little evidence
+fastpris,3,2026-12-23,Too little evidence,Too little evidence
+direktorkutt,3,2026-12-23,Mixed,Too little evidence
+utredning,3,2026-12-23,Too little evidence,Too little evidence
+auddir,4,2026-12-23,Too little evidence,Too little evidence
+matteetter,9,2026-12-23,Too little evidence,Supports
+bvapenhet,3,2026-12-23,Too little evidence,Too little evidence
+flaskehals,3,2026-12-23,Too little evidence,Too little evidence
+apnedata,7,2026-12-23,Supports,Supports
+co2komp,6,2026-12-23,Too little evidence,Too little evidence
+fondsportal,3,2026-12-23,Too little evidence,Too little evidence
+bosettsos,3,2026-12-23,Too little evidence,Mixed
+drivstoffkutt,5,2026-12-23,Supports,Supports
+morbarn,4,2026-12-23,Supports,Supports
+bemanning,5,2026-12-23,Mixed,Mixed
+ideell,3,2026-12-23,Supports,Mixed
+overgang,4,2026-12-23,Supports,Supports

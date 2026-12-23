@@ -3,7 +3,7 @@
 # Version 1 covered representatives only, over the last 52 weeks. Version 2 adds the
 # government's bills and covers the whole parliamentary term. Version 3 keeps the index
 # but widens the interval with simulated errors in the ratings.
-INDEX_VERSION <- 3L
+INDEX_VERSION <- 4L
 DRAWS <- 2000
 TREND_WEEKS <- 12
 MIN_MEASURES <- 30

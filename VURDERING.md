@@ -57,7 +57,7 @@ De tre første krever minst én studie på nivå 1 til 3. Når studier er uenige
 `transferability` er `Direct`, `Partial` eller `Weak`, og fylles bare ut når svaret har en retning.
 Vær like streng uansett hva resultatet gjør med indeksen. Ikke tving fram et svar.
 
-Gjør minst tre søk per tiltak før du svarer `Too little evidence`. En kontroll 23.12.2026 fant at hvert fjerde slikt svar var feil, oftest fordi beslektede tiltak ikke var søkt opp.
+Gjør minst tre søk per tiltak, uansett svar, og legg en rad i `thorough-searches.csv` for hver ny vurdering: antall søk, dato, og svaret i både `old_direction` og `blind_direction`. En kontroll 23.12.2026 fant at hvert fjerde slikt svar var feil, oftest fordi beslektede tiltak ikke var søkt opp.
 
 ## Tilbakemeldinger fra lesere
 

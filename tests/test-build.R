@@ -57,7 +57,7 @@ test_that("every cited study has a full reference and one field", {
 })
 DBI::dbDisconnect(con)
 test_that("every thorough search in the log is shown on its assessment", {
-  logged <- read.csv(file.path(Sys.getenv("RATINGS_DIR", "../ratings"), "thorough-searches.csv"))
+  logged <- read.csv(file.path(Sys.getenv("RATINGS_DIR", "../ratings"), "thorough-searches.csv"), fileEncoding = "UTF-8-BOM")
   shown <- Filter(\(a) !is.null(a$searches), read("assessments.json"))
   expect_setequal(vapply(shown, `[[`, "", "id"), logged$assessment)
   expect_true(all(logged$searches >= 3))

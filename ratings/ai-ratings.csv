@@ -7,12 +7,12 @@ dok8-202526-132s,2,not ratable,process,,,
 dok8-202526-157ls,1,assessed,,vern av normalarbeidsdagen,gjsnitt,
 dok8-202526-157ls,2,assessed,,bedre helse og fritid for de ansatte,nattarbeid,Partial
 dok8-202526-157ls,3,assessed,,bedre helse og fritid for de ansatte,nattarbeid,Partial
-dok8-202526-157ls,4,assessed,,bedre vern av de ansatte,arbplan,
+dok8-202526-157ls,4,assessed,,bedre vern av de ansatte,arbplan,Partial
 dok8-202627-083s,1,not ratable,process,,,
 dok8-202627-083s,2,not ratable,process,,,
 dok8-202627-083s,3,not ratable,process,,,
 dok8-202627-083s,4,assessed,,flere i arbeid,aktivitet,Partial
-dok8-202627-083s,5,assessed,,flere i arbeid,bosettsos,
+dok8-202627-083s,5,assessed,,flere i arbeid,bosettsos,Partial
 dok8-202627-083s,6,assessed,,bedre integrering,familiegj,
 dok8-202627-083s,7,assessed,,flere i arbeid,barnetrygd,Partial
 dok8-202627-083s,8,assessed,,flere i arbeid,aktivitet,Partial
@@ -35,7 +35,7 @@ dok8-202526-308s,4,assessed,,flere nyutdannede i jobb,nyutdkrav,
 dok8-202526-308s,5,assessed,,flere nyutdannede gründere,grunder,
 dok8-202526-308s,6,assessed,,flere nyutdannede i jobb,praksisuh,Partial
 dok8-202526-308s,7,assessed,,flere unge i jobb,arbavg,Partial
-dok8-202526-308s,8,assessed,,flere unge i jobb,arbavg16,
+dok8-202526-308s,8,assessed,,flere unge i jobb,arbavg16,Partial
 dok8-202526-308s,9,assessed,,flere unge i jobb,sommerjobb,Partial
 dok8-202526-308s,10,assessed,,flere unge i jobb,innleie,Partial
 dok8-202526-308s,11,assessed,,flere med fagbrev,laerling,
@@ -79,7 +79,7 @@ dok8-202627-078s,1,assessed,,sterkere konkurranseevne på sokkelen,offklima,
 dok8-202526-196s,1,assessed,,mer karbonfangst,co2infra,
 dok8-202526-196s,2,not ratable,process,,,
 dok8-202526-196s,3,not ratable,process,,,
-dok8-202526-196s,4,assessed,,marked for sement og stål med lave utslipp,gronninnkjop,
+dok8-202526-196s,4,assessed,,marked for sement og stål med lave utslipp,gronninnkjop,Partial
 dok8-202526-251s,1,not ratable,process,,,
 dok8-202526-251s,2,assessed,,bedre miljø i Oslofjorden,marintvern,Partial
 dok8-202526-156s,1,assessed,,raskere utbygging av strømnettet,nettkons,
@@ -101,9 +101,9 @@ dok8-202627-006s,7,assessed,,sikre samfunnskritiske data,norskdata,
 dok8-202526-171s,1,not ratable,process,,,
 dok8-202526-213s,1,not ratable,process,,,
 dok8-202526-174s,1,not ratable,process,,,
-dok8-202526-116s,1,assessed,,bevare natur og friluftsliv,naturvern,
+dok8-202526-116s,1,assessed,,bevare natur og friluftsliv,naturvern,Partial
 dok8-202526-116s,2,not ratable,process,,,
-dok8-202627-041s,1,assessed,,vern mot høye strømpriser for bedrifter,stromnaring,
+dok8-202627-041s,1,assessed,,vern mot høye strømpriser for bedrifter,stromnaring,Partial
 dok8-202526-300s,1,assessed,,lik støtte til alle husholdninger,kommbolig,
 dok8-202526-300s,2,not ratable,process,,,
 dok8-202627-034ls,1,assessed,,kapasitet i strømnettet til andre,datasenter,
@@ -160,7 +160,7 @@ dok8-202526-172s,9,assessed,,mindre miljøkriminalitet,miljokrim,Partial
 dok8-202526-172s,10,assessed,,mindre miljøkriminalitet,miljotilsyn,Weak
 dok8-202526-172s,11,assessed,,mindre miljøkriminalitet,miljotilsyn,Partial
 dok8-202526-172s,12,assessed,,mindre miljøkriminalitet,miljotilsyn,Partial
-dok8-202627-019s,1,assessed,,lavere kostnader for folk og bedrifter,co2opp,
+dok8-202627-019s,1,assessed,,lavere kostnader for folk og bedrifter,co2opp,Partial
 dok8-202627-019s,2,not ratable,no instrument,,,
 dok8-202627-080s,1,assessed,,lavere strømkostnader,nettleie,
 dok8-202627-080s,2,not ratable,process,,,
@@ -210,13 +210,13 @@ dok8-202526-319s,14,not ratable,process,,,
 dok8-202526-319s,15,not ratable,process,,,
 dok8-202526-257s,1,not ratable,process,,,
 dok8-202526-260s,1,assessed,,mer solkraft,solstotte,Partial
-dok8-202526-260s,2,assessed,,mer solkraft,solskatt,
-dok8-202526-260s,3,assessed,,mer solkraft,solskatt,
+dok8-202526-260s,2,assessed,,mer solkraft,solskatt,Partial
+dok8-202526-260s,3,assessed,,mer solkraft,solskatt,Partial
 dok8-202526-260s,4,assessed,,mer solkraft,solstotte,Partial
-dok8-202526-260s,5,assessed,,flere batterier og bedre bruk av solkraft,solbatteri,
+dok8-202526-260s,5,assessed,,flere batterier og bedre bruk av solkraft,solbatteri,Partial
 dok8-202526-260s,6,assessed,,mer solkraft,solkrav,
-dok8-202526-260s,7,assessed,,mer solkraft,soldeling,
-dok8-202526-260s,8,assessed,,mer solkraft,soldeling,
+dok8-202526-260s,7,assessed,,mer solkraft,soldeling,Partial
+dok8-202526-260s,8,assessed,,mer solkraft,soldeling,Partial
 dok8-202526-260s,9,not ratable,process,,,
 dok8-202526-260s,10,not ratable,process,,,
 dok8-202526-260s,11,assessed,,mer solkraft,solandre,
@@ -376,9 +376,9 @@ dok8-202526-289s,1,not ratable,process,,,
 dok8-202526-289s,2,not ratable,process,,,
 dok8-202627-059s,1,assessed,,høyere inntekter til norske flyplasser,taxfree,
 dok8-202627-018s,1,not ratable,process,,,
-dok8-202526-158s,1,assessed,,lavere matpriser,matmoms,
+dok8-202526-158s,1,assessed,,lavere matpriser,matmoms,Direct
 dok8-202526-158s,2,assessed,,lavere priser på drivstoff,drivstoffkutt,Partial
-dok8-202526-158s,3,assessed,,å skåne bedrifter mot høye strømpriser,stromnaring,
+dok8-202526-158s,3,assessed,,å skåne bedrifter mot høye strømpriser,stromnaring,Partial
 dok8-202526-158s,4,assessed,,lavere priser på drivstoff,drivstoffkutt,Partial
 dok8-202526-244s,1,not ratable,process,,,
 dok8-202526-279s,1,not ratable,process,,,
@@ -415,7 +415,7 @@ dok8-202526-258s,2,assessed,,kortere ventetid for høreapparat,audref,
 dok8-202526-258s,3,assessed,,kortere ventetid for høreapparat,auddir,
 dok8-202526-182s,1,assessed,,bedre bruk av ressursene i helsetjenesten,farm,Partial
 dok8-202526-080s,1,assessed,,bedre behandling av overgangsplager,hormon,Partial
-dok8-202526-080s,2,assessed,,bedre behandling av overgangsplager,retn,
+dok8-202526-080s,2,assessed,,bedre behandling av overgangsplager,retn,Partial
 dok8-202526-080s,3,assessed,,bedre behandling av kvinner,utdkv,
 dok8-202526-080s,4,assessed,,lavere sykefravær og høyere yrkesdeltakelse,overgarb,
 dok8-202526-080s,5,not ratable,process,,,
@@ -498,8 +498,8 @@ dok8-202526-265s,1,assessed,,støtte til foreldre,likep,Partial
 dok8-202526-264s,1,not ratable,process,,,
 dok8-202526-145s,1,assessed,,bedre velferdstjenester,ideell,Weak
 dok8-202526-145s,2,assessed,,bedre velferdstjenester,anbudut,Partial
-dok8-202526-180s,1,assessed,,bedre hjelp i psykiske kriser og avlastning av politiet,psykamb,
-dok8-202526-180s,2,assessed,,bedre hjelp i psykiske kriser og avlastning av politiet,psykamb,
+dok8-202526-180s,1,assessed,,bedre hjelp i psykiske kriser og avlastning av politiet,psykamb,Partial
+dok8-202526-180s,2,assessed,,bedre hjelp i psykiske kriser og avlastning av politiet,psykamb,Partial
 dok8-202526-180s,3,not ratable,process,,,
 dok8-202526-298s,1,assessed,,overkommelige kostnader for brukerne,bpa,
 dok8-202526-298s,2,assessed,,overkommelige kostnader for brukerne,bpa,
@@ -508,9 +508,9 @@ dok8-202627-076s,1,assessed,,bedre barselomsorg,bemann,Partial
 dok8-202627-076s,2,assessed,,trygg barseltid,liggetid,Partial
 dok8-202627-076s,3,assessed,,flere som ammer,morbarn,Direct
 dok8-202627-076s,4,assessed,,flere som ammer,ammehjelp,Partial
-dok8-202627-076s,5,assessed,,flere som ammer,ammekomp,
+dok8-202627-076s,5,assessed,,flere som ammer,ammekomp,Partial
 dok8-202627-076s,6,not ratable,process,,,
-dok8-202627-076s,7,assessed,,trygg barseltid,barselplan,
+dok8-202627-076s,7,assessed,,trygg barseltid,barselplan,Partial
 dok8-202627-076s,8,not ratable,administrative,,,
 dok8-202627-076s,9,assessed,,tidlig hjelp ved alvorlig psykisk sykdom,parorende,
 dok8-202627-076s,10,not ratable,process,,,
@@ -521,7 +521,7 @@ dok8-202526-205s,2,not ratable,process,,,
 dok8-202526-205s,3,assessed,,bedre hjelp ved fødselsdepresjon,mbenhet,Partial
 dok8-202526-205s,4,assessed,,færre plager etter fødsel,fysio,Partial
 dok8-202526-205s,5,assessed,,bedre restitusjon etter keisersnitt,keiser,
-dok8-202526-205s,6,assessed,,bedre oppfølging etter fødsel,seksuker,
+dok8-202526-205s,6,assessed,,bedre oppfølging etter fødsel,seksuker,Partial
 dok8-202526-205s,7,assessed,,færre fødselsskader,rifter,Direct
 dok8-202526-205s,8,assessed,,nok jordmødre,utdsted,Partial
 dok8-202526-205s,9,not ratable,process,,,
@@ -529,7 +529,7 @@ dok8-202526-205s,10,not ratable,process,,,
 dok8-202526-205s,11,not ratable,process,,,
 dok8-202526-253s,1,not ratable,process,,,
 dok8-202526-253s,2,assessed,,trygt akutt- og fødetilbud i hele landet,lokalsh,Direct
-dok8-202526-253s,3,assessed,,tilbud nær der folk bor,uro,
+dok8-202526-253s,3,assessed,,tilbud nær der folk bor,uro,Partial
 dok8-202526-253s,4,assessed,,trygt akutt- og fødetilbud i hele landet,lokalsh,Direct
 dok8-202526-253s,5,assessed,,bedre psykisk helsehjelp lokalt,dps,Direct
 dok8-202526-309s,1,assessed,,trygg og tilgjengelig abort,abort,Direct
@@ -563,8 +563,8 @@ dok8-202627-023s,1,not ratable,process,,,
 dok8-202627-023s,2,assessed,,bedre vilkår for norske produsenter,alkprod,
 dok8-202627-023s,3,assessed,,bedre vilkår for norske produsenter,alkprod,
 dok8-202627-023s,4,assessed,,bedre vilkår for norske produsenter,alkprod,
-dok8-202627-023s,5,assessed,,bedre vilkår for lokale produsenter,gardssalg,
-dok8-202627-023s,6,assessed,,bedre vilkår for lokale produsenter,gardssalg,
+dok8-202627-023s,5,assessed,,bedre vilkår for lokale produsenter,gardssalg,Partial
+dok8-202627-023s,6,assessed,,bedre vilkår for lokale produsenter,gardssalg,Partial
 dok8-202526-079s,1,assessed,,lik tilgang til medisiner for barn,gratismed,Partial
 dok8-202627-067s,1,assessed,,bedre eldreomsorg,tilsyn,
 dok8-202526-199s,1,assessed,,bedre arbeidsmiljø på sykehus,pauserom,Direct
@@ -611,14 +611,14 @@ dok8-202627-016s,2,assessed,,mindre prostitusjon og menneskehandel,sexnett,
 dok8-202627-016s,3,assessed,,mindre prostitusjon og menneskehandel,sexnett,
 dok8-202627-016s,4,assessed,,mindre sexkjøp og menneskehandel,sexkjopny,Partial
 dok8-202627-016s,5,assessed,,mindre sexkjøp og menneskehandel,sexkjopny,Partial
-dok8-202627-016s,6,assessed,,bedre hjelp til dem som selger sex,sexhjelp,
+dok8-202627-016s,6,assessed,,bedre hjelp til dem som selger sex,sexhjelp,Partial
 dok8-202627-016s,7,not ratable,administrative,,,
 dok8-202627-016s,8,not ratable,administrative,,,
 dok8-202627-016s,9,assessed,,færre ofre for menneskehandel,avverge,
 dok8-202627-044s,1,assessed,,mindre vold fra unge lovbrytere,ungfengsel,Partial
-dok8-202627-044s,2,assessed,,mindre kriminalitet blant unge,ungnemnd,
-dok8-202627-044s,3,assessed,,mindre vold fra unge lovbrytere,lukket,
-dok8-202627-044s,4,assessed,,mindre vold fra unge lovbrytere,lukket,
+dok8-202627-044s,2,assessed,,mindre kriminalitet blant unge,ungnemnd,Partial
+dok8-202627-044s,3,assessed,,mindre vold fra unge lovbrytere,lukket,Partial
+dok8-202627-044s,4,assessed,,mindre vold fra unge lovbrytere,lukket,Partial
 dok8-202627-044s,5,not ratable,normative,,,
 dok8-202627-014s,1,assessed,,færre tvangsekteskap og ufrivillige opphold,sommertiltak,
 dok8-202627-014s,2,assessed,,færre tvangsekteskap,tvangsekt,
@@ -639,7 +639,7 @@ dok8-202627-071s,7,assessed,,mindre rekruttering til kriminalitet,rekrannonser,
 dok8-202526-124s,1,not ratable,process,,,
 dok8-202526-140l,1,not ratable,normative,,,
 dok8-202526-292s,1,assessed,,bedre helse for kvinner som er kjønnslemlestet,fgmhelse,
-dok8-202526-292s,2,assessed,,færre kjønnslemlestelser,fgmforebygg,
+dok8-202526-292s,2,assessed,,færre kjønnslemlestelser,fgmforebygg,Partial
 dok8-202526-292s,3,assessed,,flere saker som blir meldt,meldeplikt,Partial
 dok8-202526-292s,4,not ratable,process,,,
 dok8-202526-292s,5,not ratable,process,,,
@@ -672,7 +672,7 @@ dok8-202526-142s,7,assessed,,mindre svindel,kredittvarsel,
 dok8-202526-142s,8,not ratable,no instrument,,,
 dok8-202526-259s,1,assessed,,mindre utilbørlig påvirkning,karantene,
 dok8-202526-259s,2,assessed,,mindre utilbørlig påvirkning,karantene,
-dok8-202526-081s,1,assessed,,mindre kriminalitet,utvisning,
+dok8-202526-081s,1,assessed,,mindre kriminalitet,utvisning,Partial
 dok8-202526-247s,1,not ratable,administrative,,,
 dok8-202526-127s,1,not ratable,process,,,
 dok8-202526-127s,2,not ratable,process,,,
@@ -684,7 +684,7 @@ dok8-202526-230s,1,not ratable,administrative,,,
 dok8-202627-015s,1,not ratable,administrative,,,
 dok8-202627-015s,2,not ratable,administrative,,,
 dok8-202627-015s,3,not ratable,administrative,,,
-dok8-202627-052s,1,assessed,,flere returer og færre asylsøkere,retursenter,
+dok8-202627-052s,1,assessed,,flere returer og færre asylsøkere,retursenter,Partial
 dok8-202526-188s,1,not ratable,process,,,
 dok8-202526-188s,2,not ratable,process,,,
 dok8-202526-188s,3,not ratable,process,,,
@@ -747,7 +747,7 @@ dok8-202627-042s,5,assessed,,en mer effektiv stat,benchmark,Partial
 dok8-202627-042s,6,assessed,,en mer effektiv stat,gevinstkrav,
 dok8-202627-042s,7,assessed,,en mer effektiv stat,gevinstkrav,
 dok8-202627-042s,8,not ratable,process,,,
-dok8-202627-042s,9,assessed,,billigere tjenester med minst like god kvalitet,konkurranse,Partial
+dok8-202627-042s,9,assessed,,billigere tjenester med minst like god kvalitet,konkurranse,
 dok8-202627-042s,10,not ratable,no instrument,,,
 dok8-202526-136s,1,not ratable,normative,,,
 dok8-202526-123s,1,not ratable,process,,,
@@ -774,11 +774,11 @@ dok8-202526-295s,10,assessed,,lavere byggekostnader og flere små boliger,bolign
 dok8-202526-295s,11,assessed,,flere boliger,frister,Partial
 dok8-202526-295s,12,assessed,,lavere kostnader og raskere saker,gebyrtak,
 dok8-202526-295s,13,assessed,,lavere byggekostnader,mvaref,
-dok8-202526-295s,14,assessed,,lavere byggekostnader,rekkefolge,
+dok8-202526-295s,14,assessed,,lavere byggekostnader,rekkefolge,Partial
 dok8-202526-295s,15,assessed,,flere boliger,boligbonus,
 dok8-202526-295s,16,not ratable,administrative,,,
 dok8-202526-295s,17,assessed,,at flere får kjøpt bolig,utlansregler,Partial
-dok8-202526-295s,18,assessed,,at flere får kjøpt bolig,bsu,
+dok8-202526-295s,18,assessed,,at flere får kjøpt bolig,bsu,Partial
 dok8-202526-295s,19,assessed,,lavere byggekostnader,byggkrav,Partial
 dok8-202526-295s,20,assessed,,flere utleieboliger,sekundar,
 dok8-202526-295s,21,assessed,,at flere får kjøpt sin første bolig,dokavg,Partial
@@ -786,12 +786,12 @@ dok8-202526-295s,22,assessed,,lavere kostnader ved å eie bolig,eiendomsskatt,
 dok8-202526-281s,1,assessed,,at flere lærer norsk,tolk,
 dok8-202627-053s,1,assessed,,at flere unge får kjøpt bolig,ungenabolag,
 dok8-202627-053s,2,not ratable,process,,,
-dok8-202627-053s,3,assessed,,at flere unge får kjøpt bolig,husbanklan,
+dok8-202627-053s,3,assessed,,at flere unge får kjøpt bolig,husbanklan,Partial
 dok8-202526-162s,1,assessed,,raskere bygging av forsvarsanlegg,forsvarsplan,
 dok8-202526-137s,1,not ratable,process,,,
 dok8-202526-243s,1,not ratable,process,,,
 dok8-202526-243s,2,not ratable,process,,,
-dok8-202526-243s,3,assessed,,færre barnefamilier uten hjem,samordning,
+dok8-202526-243s,3,assessed,,færre barnefamilier uten hjem,samordning,Partial
 dok8-202526-243s,4,assessed,,færre barnefamilier uten hjem,bostotte,Partial
 dok8-202526-231s,1,assessed,,færre drepte i trafikken,ecall,Partial
 dok8-202526-231s,2,assessed,,færre drepte i trafikken,ecall,Partial
@@ -812,13 +812,13 @@ dok8-202526-141s,3,assessed,,bedre integrering,familieregler,
 dok8-202526-141s,4,assessed,,bedre integrering,egnethet,
 dok8-202526-141s,5,not ratable,process,,,
 dok8-202526-141s,6,not ratable,process,,,
-dok8-202526-141s,7,assessed,,flere familieinnvandrere i jobb,jobbsjansen,
+dok8-202526-141s,7,assessed,,flere familieinnvandrere i jobb,jobbsjansen,Partial
 dok8-202526-141s,8,not ratable,process,,,
 dok8-202526-141s,9,not ratable,no instrument,,,
 dok8-202526-141s,10,not ratable,process,,,
 dok8-202526-141s,11,not ratable,process,,,
 dok8-202526-141s,12,not ratable,process,,,
-dok8-202526-221s,1,assessed,,flere rimelige utleieboliger,tilskuddutleie,
+dok8-202526-221s,1,assessed,,flere rimelige utleieboliger,tilskuddutleie,Partial
 dok8-202526-221s,2,not ratable,process,,,
 dok8-202526-221s,3,assessed,,tryggere leieforhold,leievern,
 dok8-202526-221s,4,assessed,,flere boliger til dem som skal bo der,korttid,Partial
@@ -826,7 +826,7 @@ dok8-202526-099s,1,assessed,,mindre økonomisk risiko for produsentene,kadmium,
 dok8-202526-099s,2,not ratable,process,,,
 dok8-202526-149s,1,not ratable,process,,,
 dok8-202526-149s,2,assessed,,mer eksport av norsk mat og drikke,matfremme,Partial
-dok8-202526-149s,3,assessed,,bedre vilkår for lokale produsenter,gardssalg,
+dok8-202526-149s,3,assessed,,bedre vilkår for lokale produsenter,gardssalg,Partial
 dok8-202526-089s,1,assessed,,mer konkurranse og lavere matpriser,grossist,
 dok8-202526-089s,2,assessed,,mer konkurranse og lavere matpriser,grossist,
 dok8-202526-089s,3,not ratable,process,,,
@@ -880,7 +880,7 @@ dok8-202526-193s,2,not ratable,process,,,
 dok8-202526-193s,3,not ratable,no instrument,,,
 dok8-202526-193s,4,assessed,,mer etterspørsel etter norsk mat,opprinnelse,
 dok8-202526-268s,1,not ratable,process,,,
-dok8-202526-198s,1,assessed,,at bedrifter uten alternativer klarer seg,co2komp,
+dok8-202526-198s,1,assessed,,at bedrifter uten alternativer klarer seg,co2komp,Partial
 dok8-202526-148s,1,assessed,,nasjonal kontroll over viktige mineraler,mineralselskap,
 dok8-202526-184s,1,assessed,,mindre dyrekriminalitet,strengere,Weak
 dok8-202526-184s,2,assessed,,mindre dyrekriminalitet,strengere,Weak
@@ -957,9 +957,9 @@ dok8-202526-287s,2,not ratable,process,,,
 dok8-202627-092s,1,not ratable,administrative,,,
 dok8-202627-093s,1,assessed,,flere norske prosjekter i Ukraina,garanti,Partial
 dok8-202627-093s,2,not ratable,no instrument,,,
-dok8-202627-093s,3,assessed,,flere norske prosjekter i Ukraina,kyivkontor,
-dok8-202526-113s,1,assessed,,bedre kreftrehabilitering,kreftreh,
-dok8-202526-113s,2,assessed,,bedre rehabilitering,dognreh,
+dok8-202627-093s,3,assessed,,flere norske prosjekter i Ukraina,kyivkontor,Partial
+dok8-202526-113s,1,assessed,,bedre kreftrehabilitering,kreftreh,Partial
+dok8-202526-113s,2,assessed,,bedre rehabilitering,dognreh,Partial
 dok8-202526-113s,3,not ratable,process,,,
 dok8-202526-113s,4,assessed,,bedre tilgang til rehabilitering,helgeopph,
 dok8-202526-232s,1,not ratable,normative,,,
@@ -972,10 +972,10 @@ dok8-202526-288s,4,not ratable,administrative,,,
 dok8-202526-288s,5,not ratable,normative,,,
 dok8-202526-248l,1,assessed,,mindre unndragelse av skatt,drosjesentral,
 dok8-202526-096s,1,assessed,,bedre beredskap,kinabuss,
-dok8-202526-096s,2,assessed,,bedre beredskap og lavere kostnader,klimakrav,
-dok8-202526-096s,3,assessed,,bedre beredskap og lavere kostnader,klimakrav,
-dok8-202526-096s,4,assessed,,bedre beredskap og lavere kostnader,klimakrav,
-dok8-202526-096s,5,assessed,,bedre beredskap og lavere kostnader,klimakrav,
+dok8-202526-096s,2,assessed,,bedre beredskap og lavere kostnader,klimakrav,Partial
+dok8-202526-096s,3,assessed,,bedre beredskap og lavere kostnader,klimakrav,Partial
+dok8-202526-096s,4,assessed,,bedre beredskap og lavere kostnader,klimakrav,Partial
+dok8-202526-096s,5,assessed,,bedre beredskap og lavere kostnader,klimakrav,Partial
 dok8-202526-229s,1,not ratable,process,,,
 dok8-202526-229s,2,assessed,,tilgang til aviser i hele landet,avis,
 dok8-202526-227s,1,not ratable,administrative,,,
@@ -1044,11 +1044,11 @@ dok8-202627-036s,2,assessed,,færre skadde syklister,sykkelkurs,
 dok8-202526-246s,1,not ratable,administrative,,,
 dok8-202627-084s,1,not ratable,process,,,
 dok8-202526-214s,1,assessed,,færre drepte og skadde,firefelt,Partial
-dok8-202526-214s,2,assessed,,færre drepte og skadde,vedlikehold,
+dok8-202526-214s,2,assessed,,færre drepte og skadde,vedlikehold,Partial
 dok8-202526-214s,3,not ratable,administrative,,,
 dok8-202526-214s,4,not ratable,no instrument,,,
 dok8-202526-214s,5,assessed,,færre drepte og skadde,oppmerking,Partial
-dok8-202526-214s,6,assessed,,tryggere trafikk i byene,bymerking,
+dok8-202526-214s,6,assessed,,tryggere trafikk i byene,bymerking,Partial
 dok8-202526-214s,7,assessed,,mer gang- og sykkelvei for pengene,sykkelvei,
 dok8-202526-214s,8,assessed,,færre ulykker,trafikkinfo,
 dok8-202526-214s,9,assessed,,færre ulykker,trafikkinfo,
@@ -1098,15 +1098,15 @@ dok8-202526-239s,2,not ratable,process,,,
 dok8-202526-239s,3,assessed,,bedre ferdigheter i realfag,laereplan,
 dok8-202526-239s,4,not ratable,process,,,
 dok8-202526-239s,5,assessed,,bedre ferdigheter i regning,kartlegging,
-dok8-202526-239s,6,assessed,,bedre ferdigheter i matematikk,foreldrematte,
+dok8-202526-239s,6,assessed,,bedre ferdigheter i matematikk,foreldrematte,Partial
 dok8-202526-239s,7,assessed,,bedre ferdigheter i realfag,nivadeling,Partial
 dok8-202526-239s,8,assessed,,bedre ferdigheter i realfag,talent,Partial
 dok8-202526-239s,9,assessed,,bedre ferdigheter i regning,intensiv,Direct
 dok8-202526-239s,10,assessed,,større interesse for realfag,realfagarena,
-dok8-202526-239s,11,assessed,,bedre undervisning i realfag,matteetter,
+dok8-202526-239s,11,assessed,,bedre undervisning i realfag,matteetter,Partial
 dok8-202526-239s,12,assessed,,flere realfagslærere,laererkarriere,
 dok8-202526-239s,13,not ratable,process,,,
-dok8-202526-239s,14,assessed,,flere gode realfagslærere,teachfirst,
+dok8-202526-239s,14,assessed,,flere gode realfagslærere,teachfirst,Partial
 dok8-202526-239s,15,not ratable,process,,,
 dok8-202526-239s,16,assessed,,flere studenter i realfag,yvei,
 dok8-202526-239s,17,not ratable,no instrument,,,
@@ -1117,12 +1117,12 @@ dok8-202526-263s,1,assessed,,flere barnehagelærere,laanslett,Partial
 dok8-202526-263s,2,assessed,,et bedre tilbud til barna,bemanning,Partial
 dok8-202526-263s,3,assessed,,flere barnehagelærere som blir i yrket,bhgspes,
 dok8-202526-263s,4,not ratable,no instrument,,,
-dok8-202526-263s,5,assessed,,lavere sykefravær,bhgsyke,
+dok8-202526-263s,5,assessed,,lavere sykefravær,bhgsyke,Partial
 dok8-202526-122s,1,not ratable,administrative,,,
 dok8-202526-122s,2,not ratable,administrative,,,
-dok8-202627-056s,1,assessed,,ro og læring for de andre elevene,bortvis,Partial
+dok8-202627-056s,1,assessed,,ro og læring for de andre elevene,bortvis,
 dok8-202627-056s,2,not ratable,administrative,,,
-dok8-202627-056s,3,assessed,,ro og læring for de andre elevene,bortvis,Partial
+dok8-202627-056s,3,assessed,,ro og læring for de andre elevene,bortvis,
 dok8-202627-056s,4,assessed,,mindre vold og bedre læringsmiljø,saerskilt,
 dok8-202627-056s,5,assessed,,mindre vold og bedre læringsmiljø,saerskilt,
 dok8-202627-056s,6,assessed,,mindre vold i skolen,anmelde,
@@ -1139,7 +1139,7 @@ dok8-202526-320s,1,not ratable,process,,,
 dok8-202526-320s,2,assessed,,mer tid til elevene,papirkrav,
 dok8-202526-320s,3,assessed,,bedre undervisning,papirbok,Partial
 dok8-202526-320s,4,assessed,,bedre undervisning,utstyr,
-dok8-202526-320s,5,assessed,,mer nysgjerrige elever,utflukt,
+dok8-202526-320s,5,assessed,,mer nysgjerrige elever,utflukt,Partial
 dok8-202526-320s,6,assessed,,mer nysgjerrige elever,valgfag,
 dok8-202526-320s,7,assessed,,mer nysgjerrige elever,entrepren,
 dok8-202526-320s,8,not ratable,no instrument,,,
@@ -1147,7 +1147,7 @@ dok8-202526-320s,9,assessed,,en skolestart som passer barnet,skolestart,Partial
 dok8-202526-320s,10,not ratable,process,,,
 dok8-202526-100s,1,assessed,,bedre læring og utvikling for seksåringer,leklaering,Partial
 dok8-202526-100s,2,not ratable,process,,,
-dok8-202526-100s,3,assessed,,mer lek og aktivitet,frilek,
+dok8-202526-100s,3,assessed,,mer lek og aktivitet,frilek,Partial
 dok8-202526-100s,4,assessed,,mindre press på de yngste,kartlegging,
 dok8-202526-100s,5,not ratable,process,,,
 dok8-202526-100s,6,assessed,,bedre fysisk form,fysisk60,Direct
@@ -1155,10 +1155,10 @@ dok8-202526-220s,1,assessed,,bedre læring og motivasjon,faerretimer,Partial
 dok8-202526-220s,2,assessed,,mer tid til elevene,papirkrav,
 dok8-202526-220s,3,assessed,,bedre læring og utvikling for seksåringer,leklaering,Partial
 dok8-202526-220s,4,assessed,,bedre leseforståelse,papirbok,Partial
-dok8-202627-070l,1,assessed,,tidligere barnehageplass for barn født i desember,tidligbarnehage,Partial
+dok8-202627-070l,1,assessed,,tidligere barnehageplass for barn født i desember,tidligbarnehage,
 dok8-202526-241s,1,assessed,,mindre juks,nettleser,
 dok8-202526-241s,2,not ratable,no instrument,,,
-dok8-202526-241s,3,assessed,,mindre juks,kieksamen,
+dok8-202526-241s,3,assessed,,mindre juks,kieksamen,Partial
 dok8-202627-079s,1,assessed,,bedre trivsel og mer lek,timetak,
 dok8-202627-079s,2,not ratable,process,,,
 dok8-202627-079s,3,assessed,,bedre trivsel og motivasjon,valgfag,
@@ -1178,8 +1178,8 @@ dok8-202526-165s,1,assessed,,flere barn som fullfører skolen,dyr,Weak
 dok8-202526-165s,2,not ratable,no instrument,,,
 dok8-202526-165s,3,not ratable,process,,,
 dok8-202526-197s,1,assessed,,jenter som kan delta fullt ut i samfunnet,bhijab,Weak
-dok8-202526-240s,1,assessed,,bedre læring og støtte til elever som strever,nasjprover,
-dok8-202526-240s,2,assessed,,bedre læring og støtte til elever som strever,nasjprover,
+dok8-202526-240s,1,assessed,,bedre læring og støtte til elever som strever,nasjprover,Partial
+dok8-202526-240s,2,assessed,,bedre læring og støtte til elever som strever,nasjprover,Partial
 dok8-202627-073s,1,not ratable,process,,,
 dok8-202627-073s,2,not ratable,process,,,
 dok8-202627-073s,3,not ratable,process,,,
@@ -1256,11 +1256,11 @@ dok8-202526-003s,11,not ratable,administrative,,,
 dok8-202526-003s,12,assessed,,bedre og mer varig klimapolitikk,klimarad,Partial
 dok8-202526-003s,13,not ratable,process,,,
 dok8-202526-003s,14,assessed,,lavere utslipp fra avfall,ccsavfall,
-dok8-202526-003s,15,assessed,,lavere utslipp fra industrien,enova,
+dok8-202526-003s,15,assessed,,lavere utslipp fra industrien,enova,Partial
 dok8-202526-003s,16,not ratable,process,,,
 dok8-202526-003s,17,assessed,,lavere utslipp fra industrien,co2kompkrav,
 dok8-202526-003s,18,not ratable,process,,,
-dok8-202526-003s,19,assessed,,lavere utslipp fra transport,enova,
+dok8-202526-003s,19,assessed,,lavere utslipp fra transport,enova,Partial
 dok8-202526-003s,20,not ratable,process,,,
 dok8-202526-003s,21,not ratable,no instrument,,,
 dok8-202526-003s,22,assessed,,flere reiser med tog,togvedl,
@@ -1297,7 +1297,7 @@ dok8-202526-015s,3,assessed,,lavere utslipp uten å bruke kraft fra land,ccsplat
 dok8-202526-015s,4,assessed,,lavere utslipp uten å bruke kraft fra land,ccsplattform,
 dok8-202526-044s,1,assessed,,bedre behandling av vindkraftsaker i kommunene,vindbistand,
 dok8-202526-060s,1,assessed,,kontroll over kraft og nettkapasitet,datasenter,
-dok8-202526-060s,2,assessed,,mer kraft til andre formål,krypto,
+dok8-202526-060s,2,assessed,,mer kraft til andre formål,krypto,Partial
 dok8-202526-031s,1,assessed,,mer utbygging av småkraft,smakraftskatt,
 dok8-202526-031s,2,not ratable,no instrument,,,
 dok8-202526-041s,1,not ratable,normative,,,
@@ -1329,10 +1329,10 @@ dok8-202526-049s,1,not ratable,normative,,,
 dok8-202526-076s,1,not ratable,process,,,
 dok8-202526-076s,2,not ratable,process,,,
 dok8-202526-076s,3,not ratable,process,,,
-dok8-202526-048s,1,assessed,,bedre integrering,bosettstopp,
-dok8-202526-048s,2,assessed,,bedre integrering,bosettstopp,
+dok8-202526-048s,1,assessed,,bedre integrering,bosettstopp,Partial
+dok8-202526-048s,2,assessed,,bedre integrering,bosettstopp,Partial
 dok8-202526-048s,3,assessed,,bedre integrering,bosettres,Partial
-dok8-202526-048s,4,assessed,,bedre integrering,bosettsos,
+dok8-202526-048s,4,assessed,,bedre integrering,bosettsos,Partial
 dok8-202526-047l,1,not ratable,administrative,,,
 dok8-202526-024s,1,not ratable,no instrument,,,
 dok8-202526-024s,2,not ratable,administrative,,,
@@ -1343,7 +1343,7 @@ dok8-202526-014s,2,assessed,,en mer effektiv stat,direktorkutt,Partial
 dok8-202526-014s,3,not ratable,process,,,
 dok8-202526-023s,1,not ratable,process,,,
 dok8-202526-052s,1,not ratable,administrative,,,
-dok8-202526-052s,2,assessed,,bedre bruk av kommunenes ressurser,normfleks,
+dok8-202526-052s,2,assessed,,bedre bruk av kommunenes ressurser,normfleks,Partial
 dok8-202526-052s,3,assessed,,bedre bruk av kommunenes ressurser,oremerk,
 dok8-202526-052s,4,not ratable,administrative,,,
 dok8-202526-052s,5,assessed,,bedre kvalitet på tjenestene,tilsyn,
@@ -1360,16 +1360,16 @@ dok8-202526-039s,1,assessed,,mindre kriminalitet,flerepoliti,Partial
 dok8-202526-039s,2,assessed,,flere politifolk,polplasser,
 dok8-202526-039s,3,not ratable,administrative,,,
 dok8-202526-039s,4,not ratable,process,,,
-dok8-202526-028s,1,assessed,,mindre ungdomskriminalitet,ungnemnd,
-dok8-202526-028s,2,assessed,,mindre ungdomskriminalitet,lukket,
-dok8-202526-028s,3,assessed,,mindre ungdomskriminalitet,lukket,
+dok8-202526-028s,1,assessed,,mindre ungdomskriminalitet,ungnemnd,Partial
+dok8-202526-028s,2,assessed,,mindre ungdomskriminalitet,lukket,Partial
+dok8-202526-028s,3,assessed,,mindre ungdomskriminalitet,lukket,Partial
 dok8-202526-028s,4,not ratable,normative,,,
 dok8-202526-012s,1,not ratable,no instrument,,,
 dok8-202526-012s,2,not ratable,no instrument,,,
 dok8-202526-012s,3,not ratable,no instrument,,,
 dok8-202526-012s,4,assessed,,mindre vold og omsorgssvikt i familier,mstcan,Partial
 dok8-202526-012s,5,not ratable,administrative,,,
-dok8-202526-012s,6,assessed,,færre nye lovbrudd blant unge,lukket,
+dok8-202526-012s,6,assessed,,færre nye lovbrudd blant unge,lukket,Partial
 dok8-202526-012s,7,not ratable,process,,,
 dok8-202526-012s,8,not ratable,no instrument,,,
 dok8-202526-012s,9,not ratable,process,,,
@@ -1421,7 +1421,7 @@ dok8-202526-011s,7,assessed,,bedre levekår i utsatte områder,omradesats,Partia
 dok8-202526-011s,8,assessed,,bedre levekår for barn og foreldre med lav inntekt,sosialsats,Direct
 dok8-202526-011s,9,not ratable,normative,,,
 dok8-202526-011s,10,not ratable,process,,,
-dok8-202526-011s,11,assessed,,bedre økonomi for enslige forsørgere,enslfradrag,
+dok8-202526-011s,11,assessed,,bedre økonomi for enslige forsørgere,enslfradrag,Partial
 dok8-202526-011s,12,assessed,,flere enslige forsørgere i arbeid,barnetilsyn,Partial
 dok8-202526-011s,13,assessed,,flere enslige forsørgere som eier bolig,startlan,
 dok8-202526-011s,14,assessed,,flere som får kjøpt bolig,utlansregler,Partial
@@ -1434,7 +1434,7 @@ dok8-202526-073s,2,not ratable,process,,,
 dok8-202526-010s,1,not ratable,process,,,
 dok8-202526-010s,2,not ratable,no instrument,,,
 dok8-202526-010s,3,not ratable,process,,,
-dok8-202526-010s,4,assessed,,"bedre lesing, skriving og regning",laererspes,
+dok8-202526-010s,4,assessed,,"bedre lesing, skriving og regning",laererspes,Partial
 dok8-202526-010s,5,assessed,,flere som lærer å lese tidlig,kartlegging,
 dok8-202526-010s,6,assessed,,bedre skriveopplæring,skriveprove,
 dok8-202526-010s,7,not ratable,no instrument,,,
@@ -1520,7 +1520,7 @@ prop-202526-038ls,1,assessed,,mindre villedende miljøreklame,miljopastand,
 prop-202526-039l,1,not ratable,administrative,,,
 prop-202526-039l,2,assessed,,tryggere banker,banksanksjon,Partial
 prop-202526-040s,1,not ratable,administrative,,,
-prop-202526-041ls,1,assessed,,bedre vilkår for forskning og nyskaping,datautvinning,
+prop-202526-041ls,1,assessed,,bedre vilkår for forskning og nyskaping,datautvinning,Partial
 prop-202526-041ls,2,assessed,,bedre inntekter til rettighetshavere,plattformansvar,
 prop-202526-041ls,3,assessed,,bedre økonomi for mediene,pressrett,
 prop-202526-042l,1,not ratable,normative,,,
@@ -1538,7 +1538,7 @@ prop-202526-052l,1,not ratable,normative,,,
 prop-202526-053l,1,assessed,,tryggere pasienter og bedre behandling,ledsager,
 prop-202526-054ls,1,assessed,,mer verdiskaping av offentlige data,apnedata,Partial
 prop-202526-055l,1,not ratable,administrative,,,
-prop-202526-056l,1,assessed,,flere levedyktige bedrifter som overlever,rekonstruksjon,
+prop-202526-056l,1,assessed,,flere levedyktige bedrifter som overlever,rekonstruksjon,Partial
 prop-202526-057l,1,assessed,,færre mindreårige trukket inn i kriminalitet,involvering,
 prop-202526-058l,1,assessed,,flere studenter fra land utenfor EØS,skolepenger,Partial
 prop-202526-058l,2,not ratable,administrative,,,
@@ -1592,9 +1592,9 @@ prop-202526-097l,3,not ratable,administrative,,,
 prop-202526-099s,1,not ratable,administrative,,,
 prop-202526-102l,1,not ratable,administrative,,,
 prop-202526-103l,1,assessed,,bedre resultater for fondskunder,resultathonorar,Partial
-prop-202526-104ls,1,assessed,,lettere tilgang til kapital for små og mellomstore bedrifter,prospekt,
+prop-202526-104ls,1,assessed,,lettere tilgang til kapital for små og mellomstore bedrifter,prospekt,Direct
 prop-202526-105ls,1,assessed,,mer grønn finansiering,gronneobl,
-prop-202526-106l,1,assessed,,lavere kostnader for bedriftene,rapportlette,
+prop-202526-106l,1,assessed,,lavere kostnader for bedriftene,rapportlette,Partial
 prop-202526-107ls,1,assessed,,bedre tilgang på informasjon og kapital,esap,Partial
 prop-202526-108l,1,not ratable,normative,,,
 prop-202526-109s,1,not ratable,administrative,,,

@@ -41,8 +41,9 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 | `ratings/ai-assessments.csv` | retning, styrke, begrunnelse og kilder for hver vurdering |
 | `ratings/sources.csv` | kildene med full referanse, fagfelt (`field`), hvor de er kontrollert (`verified_in`) og nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
 | `ratings/index-history.csv` | indeksen slik den først ble regnet ut for hver uke og metodeversjon. `afterwards` er `TRUE` for uker som ble regnet ut i ettertid |
-| `ratings/thorough-searches.csv` | vurderinger som har fått et grundig søk, med antall søk og dato |
+| `ratings/thorough-searches.csv` | vurderinger som har fått et grundig søk, med antall søk, dato, svaret før søket (`old_direction`) og svaret fra det nye søket alene (`blind_direction`) |
 | `ratings/recheck.csv` | vurderinger som er gjort på nytt uten å se det første svaret. `index.R` regner ut feilratene fra denne filen |
+| `ratings/recheck-first-round.csv` | den første kontrollen, før de grundige søkene. Brukes ikke lenger |
 | `site/` | det ferdige nettstedet, lages av `build.R` |
 
 `STORTING_DATA`, `SITE_DIR`, `RATINGS_DIR` og `RATED_FROM` overstyrer standardvalgene.
@@ -52,7 +53,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 - Claude, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier.
 - Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
-- Alle 360 referanser ble kontrollert 23.12.2026, 359 mot Crossref og OpenAlex og én rapport hos oppdragsgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
+- Alle 443 referanser ble kontrollert 23.12.2026, 441 mot Crossref eller OpenAlex og en rapport og et arbeidsnotat hos oppdragsgiveren og utgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
 - Prosent vises fra 10 vurderbare tiltak (`MIN_RATED` i `web/app.js`).
 
 ## Tilbakemeldinger

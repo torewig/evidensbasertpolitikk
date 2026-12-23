@@ -140,7 +140,7 @@ function home() {
       <p>Dataene starter i oktober 2025. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
       <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap ved Universitetet i Oslo, med Claude.</p>
       <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
-      <p>Indeksen viser hvor sterk støtte forslagene har i forskning. Den er trolig for lav, fordi forskning kan være oversett: Et sannsynlig spenn er ${range(index.headline[0])}. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a> eller <a href="#areas">hvert saksområde</a></p>
+      <p>Indeksen viser hvor sterk støtte forslagene har i forskning. Den er trolig litt for lav, fordi forskning kan være oversett: Et sannsynlig spenn er ${range(index.headline[0])}. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a> eller <a href="#areas">hvert saksområde</a></p>
       <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak gjennomgått. ` : `Alle ${num(t.all)} tiltak siden oktober 2025 er gjennomgått. `}Vurderingene er gjort av Claude, en KI-modell.</p>
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a><a href="#government">Se regjeringen</a></p></div>
       <div>${seatMap()}</div></div></div>
@@ -268,12 +268,12 @@ function indexPage() {
     .map(({ id, r }) => ({ ...r, label: `<a href="#party-${id}">${esc(partyName(id))}</a>`, colour: colour(id) }));
   main.innerHTML = `<div class="top"><div class="wrap"><h1>Evidensindeksen</h1>
       <p class="figure">${Math.round(h.index)}<small>av 100</small></p>
-      <p style="margin-top:12px"><strong>Tallet er trolig for lavt.</strong> Når vi regner med at KI-en kan ha oversett forskning eller vurdert feil, går 95 % usikkerhetsintervallet fra ${range(h)}. Uten slike feil går det fra ${samplingRange(h)}.</p><p>Indeksen gjelder ${num(h.measures)} vurderbare tiltak i ${num(h.proposals)} forslag fra stortingsrepresentanter og regjering siden ${monthYear(index.from)}, fram til ${day(index.week)}.</p>
+      <p style="margin-top:12px"><strong>Tallet er trolig litt lavt.</strong> Når vi regner med at KI-en kan ha oversett forskning eller vurdert feil, går 95 % usikkerhetsintervallet fra ${range(h)}. Uten slike feil går det fra ${samplingRange(h)}.</p><p>Indeksen gjelder ${num(h.measures)} vurderbare tiltak i ${num(h.proposals)} forslag fra stortingsrepresentanter og regjering siden ${monthYear(index.from)}, fram til ${day(index.week)}.</p>
       <p>Indeksen er 100 hvis randomiserte studier støtter alle tiltakene, og 0 hvis ingen av dem har støtte. <a href="#method">Slik regnes den ut</a></p></div></div>
     <section class="wrap"><h2>Uke for uke</h2>${trendChart()}
       <details><summary>Vis tallene i en tabell</summary><table><thead><tr><th>Uke fram til</th><th>Indeks</th><th>95 % intervall</th><th>Med mulige feil</th><th>Vurderbare tiltak</th><th>For lite forskning</th></tr></thead><tbody>${[...index.trend].reverse().map(r => `<tr><td><strong>${day(r.week)}</strong></td><td data-l="Indeks">${hasIndex(r) ? Math.round(r.index) : "Ingen verdi"}</td><td data-l="95 % intervall">${hasIndex(r) ? samplingRange(r) : ""}</td><td data-l="Med mulige feil">${hasIndex(r) ? range(r) : ""}</td><td data-l="Vurderbare tiltak">${r.measures}</td><td data-l="For lite forskning">${hasIndex(r) ? `${Math.round(100 * r.too_little / r.measures)} %` : ""}</td></tr>`).join("")}</tbody></table></details></section>
-    <section class="wrap"><h2>Indeksen ligger under det sannsynlige spennet</h2>
-      <p>KI-en vurderte ${num(checked)} tilfeldig trukne tiltak på nytt, med grundigere søk og uten å se det første svaret. ${found} av ${missedAll} tiltak med for lite forskning fikk da støtte eller blandede funn. Skjer det samme for resten, er den riktige verdien trolig høyere enn ${Math.round(h.index)}. Midten av simuleringene er <strong>${Math.round(h.middle)}</strong>.</p>
+    <section class="wrap"><h2>Oversett forskning trekker indeksen ned</h2>
+      <p>KI-en vurderte ${num(checked)} tilfeldig trukne begrunnelser på nytt, med nye søk og uten å slå opp det gamle svaret. ${found} av ${missedAll} med for lite forskning fikk da støtte eller blandede funn. Skjer det samme for resten, er den riktige verdien trolig noe høyere enn ${Math.round(h.index)}. Midten av simuleringene er <strong>${Math.round(h.middle)}</strong>.</p>
       <p>Spennet avhenger av hvor ofte vurderingene er feil:</p>
       <table><thead><tr><th>Feil i vurderingene</th><th>Midten</th><th>95 % intervall</th></tr></thead><tbody>${index.sensitivity.map(x => `<tr><td><strong>${{ 0.5: "Halvparten så ofte", 1: "Som i kontrollen", 2: "Dobbelt så ofte" }[x.scale]}</strong></td><td data-l="Midten">${Math.round(x.middle)}</td><td data-l="95 % intervall">${range(x)}</td></tr>`).join("")}</tbody></table>
       <p class="small soft" style="margin-top:10px"><a href="#index-method">Slik er simuleringen laget</a></p></section>
@@ -430,7 +430,7 @@ function verdict(m) {
     ${a.dois.length ? `<p class="small srch"><strong>${a.note === "weak" || a.note === "unclear" ? "Studier som ikke er sterke nok alene" : m.direction === "Too little evidence" ? "Beslektede studier" : "Studier vurderingen bygger på"}</strong></p><ul class="src">${a.dois.map(source).join("")}</ul>` : ""}
     ${a.before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.before]}»${a.before === (a.recheck_before || a.direction) ? " med sterkere grunnlag" : ""} da <a href="#method">evidenshierarkiet</a> ble tatt i bruk.</p>` : ""}
     ${a.check === "direction" ? `<p class="small soft">Endret fra «For lite forskning» etter <a href="#method">kontrollen av referansene</a>.</p>` : ""}
-    ${a.recheck_before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.recheck_before]}» etter en <a href="#index-method">ny kontroll med grundigere søk</a>.</p>` : ""}
+    ${a.recheck_before ? `<p class="small soft">Endret fra «${DIRECTIONS[a.recheck_before]}» etter <a href="#thoroughness">et grundigere søk</a>.</p>` : ""}
     <p class="small soft"><a href="#thoroughness">Søk</a>: ${a.searches ? `grundig, ${a.searches} nye søk i OpenAlex` : "bare første runde"}.</p></div>`;
 }
 
@@ -523,7 +523,8 @@ function method() {
   const used = Object.values(sources), afterHierarchy = m => assessments[m.assessment].recheck_before || m.direction;
   const changed = measuresOf(proposals).filter(m => m.assessment && assessments[m.assessment].before && assessments[m.assessment].before !== afterHierarchy(m));
   const lost = changed.filter(m => afterHierarchy(m) === "Too little evidence");
-  const rc = index.recheck, sum = x => Object.values(x).reduce((a, b) => a + b), rechecked = Object.values(assessments).filter(a => a.recheck_before).map(a => a.id);
+  const rc = index.recheck, sum = x => Object.values(x).reduce((a, b) => a + b), searched = Object.values(assessments).filter(a => a.searches), first = a => a.recheck_before || a.direction;
+  const lacked = searched.filter(a => first(a) === "Too little evidence"), others = searched.filter(a => first(a) !== "Too little evidence"), moved = list => list.filter(a => a.recheck_before);
   const rated = measuresOf(proposals).filter(isRated), deep = rated.filter(m => assessments[m.assessment].searches);
   const few = rated.filter(m => m.direction === "Too little evidence"), none = few.filter(m => !assessments[m.assessment].dois.length);
   const levelCount = l => proposals.flatMap(p => p.measures).filter(m => isRated(m) && m.direction !== "Too little evidence" && bestLevel(assessments[m.assessment]) === l).length;
@@ -541,12 +542,13 @@ function method() {
     <section class="wrap" id="thoroughness"><h2>Hvor grundig er tiltakene undersøkt?</h2>
       <p>Grundigheten varierer. ${num(deep.length)} av ${num(rated.length)} vurderbare tiltak har vært gjennom et grundig søk. De andre ${num(rated.length - deep.length)} har bare vært gjennom første runde. Under hver vurdering står det hvilket søk den har fått.</p>
       <dl><dt>Første runde</dt><dd>1 017 ulike søk i OpenAlex er loggført for hele runden. Mange tiltak fikk bare ett eller to søk. Antallet per tiltak kan ikke tallfestes, fordi søkene ikke ble koblet til tiltakene på en ensartet måte. Vi søkte også på nettet, men de søkene ble ikke loggført.</dd>
-      <dt>Grundig søk</dt><dd>Minst tre nye søk i OpenAlex med ulike formuleringer, uten å slå opp det gamle svaret først. Så langt er det gjort ${num(Object.values(assessments).reduce((n, a) => n + (a.searches || 0), 0))} slike søk for ${num(Object.values(assessments).filter(a => a.searches).length)} begrunnelser. Flere tiltak kan dele begrunnelse.</dd>
-      <dt>Tiltak uten studier</dt><dd>${num(none.length)} av ${num(few.length)} tiltak med for lite forskning viser ikke til noen studie. For ${num(none.filter(m => !assessments[m.assessment].searches).length)} av dem er bare første runde gjort.</dd>
+      <dt>Grundig søk</dt><dd>Minst tre nye søk i OpenAlex med ulike formuleringer, uten å slå opp det gamle svaret først. Det er gjort ${num(searched.reduce((n, a) => n + a.searches, 0))} slike søk for ${num(searched.length)} begrunnelser: alle som hadde for lite forskning etter første runde, og ${num(others.length)} tilfeldig trukne av de andre. Flere tiltak kan dele begrunnelse.</dd>
+      <dt>Tiltak uten studier</dt><dd>${num(none.length)} av ${num(few.length)} tiltak med for lite forskning viser ikke til noen studie.</dd>
       <dt>Hva som er lest</dt><dd>${num(used.filter(s => s.read_in === "abstract").length)} av ${num(used.length)} studier er bare lest som sammendrag. For de andre brukte vi også artikkelen, en rapport eller en annen omtale. Vi har ikke vurdert kvaliteten på hver enkelt studie systematisk.</dd>
       <dt>Regjeringens forslag</dt><dd>Tiltakene er formulert ut fra sammendrag, ikke fra hele proposisjonen.</dd>
-      <dt>Referansene</dt><dd>Alle er <a href="#references">slått opp på nytt</a> i bibliografiske registre, bortsett fra én rapport som er lest hos oppdragsgiveren.</dd></dl>
-      <p style="margin-top:20px">Hvor mye betyr det? Vi trakk 60 vurderinger tilfeldig og søkte grundig på nytt. ${rc.missed.Supports + rc.missed.Mixed + rc.missed.Contradicts} av ${sum(rc.missed)} med for lite forskning fikk et annet svar, og det samme gjaldt ${rc.wrong.step + rc.wrong.lost} av de ${sum(rc.wrong)} andre. Derfor har vi begynt å søke grundig også for resten av tiltakene med for lite forskning, og for et tilfeldig utvalg av de andre. Tallene her oppdateres etter hvert.</p></section>
+      <dt>Referansene</dt><dd>Alle er <a href="#references">slått opp på nytt</a> i bibliografiske registre, bortsett fra en rapport og et arbeidsnotat som er lest hos oppdragsgiveren og utgiveren.</dd></dl>
+      <p style="margin-top:20px">De grundige søkene ga ${num(moved(lacked).length)} av ${num(lacked.length)} begrunnelser med for lite forskning et nytt svar. Blant de ${num(others.length)} andre fikk ${num(moved(others).length)} et nytt svar. Gamle og nye studier ble veid sammen. Endrede vurderinger er merket med det første svaret.</p>
+      <p>Også grundige søk kan overse forskning. Da vi etterpå søkte på nytt for ${sum(rc.missed) + sum(rc.wrong)} tilfeldig trukne begrunnelser, fikk ${rc.missed.Supports + rc.missed.Mixed + rc.missed.Contradicts} av ${sum(rc.missed)} med for lite forskning et annet svar. Det gjaldt også ${rc.wrong.step + rc.wrong.lost} av ${sum(rc.wrong)} andre.</p></section>
     <section class="wrap" id="government-method"><h2>Regjeringens forslag deles opp av KI-modellen</h2>
       <p>Representantforslag har ferdige, nummererte punkter. Regjeringens proposisjoner har ikke det. Modellen har derfor skrevet ned de viktigste endringene i hver proposisjon med egne, nøytrale ord, høyst fem per forslag. Den brukte sammendraget fra regjeringen og, der den finnes, komiteens innstilling. Den har ikke lest hele proposisjonene.</p>
       <p>Tiltakene vurderes etter de samme reglene, men avsenderen kunne ikke skjules. Forslagene teller for regjeringen og statsråden som leder departementet nå, ikke for Arbeiderpartiets score. Listen kommer fra regjeringens egen oversikt over proposisjoner.</p></section>
@@ -564,7 +566,7 @@ function method() {
       <p>Nivået er satt av en KI-modell ut fra sammendragene, og fra artikkelen selv for noen få studier. Det sier ikke hvor godt hver studie er gjennomført.</p></section>
     <section class="wrap" id="references"><h2>Alle referansene er slått opp på nytt</h2>
       <p>I en egen kontroll ble hver av de ${num(used.length)} referansene sjekket mot bibliografiske registre, og sammendraget ble lest på nytt mot det vurderingen sier om studien. KI-modellen gjorde også denne kontrollen, først for 246 referanser og så for de nye som kom til senere.</p>
-      <dl><dt>Finnes studien?</dt><dd>Ja, for alle. ${num(used.filter(s => s.verified_in === "Crossref og OpenAlex").length)} står i både Crossref og OpenAlex, ${num(used.filter(s => s.verified_in === "OpenAlex").length)} bare i OpenAlex. Én norsk rapport står ikke i registrene og er lest hos oppdragsgiveren.</dd>
+      <dl><dt>Finnes studien?</dt><dd>Ja, for alle. ${num(used.filter(s => s.verified_in === "Crossref og OpenAlex").length)} står i både Crossref og OpenAlex, ${num(used.filter(s => s.verified_in === "OpenAlex").length)} bare i OpenAlex. En rapport og et arbeidsnotat står ikke i registrene og er lest hos oppdragsgiveren og utgiveren.</dd>
       <dt>Stemmer opplysningene?</dt><dd>${num(used.filter(s => s.check === "corrected").length)} referanser ble rettet, for eksempel med riktig år, undertittel, utgiver eller design. Ingen ble fjernet.</dd>
       <dt>Handler den om det vi sier?</dt><dd>${num(Object.values(assessments).filter(a => a.check).length)} begrunnelser ble rettet. To av dem fikk nytt svar, fra For lite forskning til Blandet, fordi kontrollen fant resultater som manglet første gang.</dd>
       <dt>Er studien rettet?</dt><dd>${num(used.filter(s => s.correction).length)} studier har en publisert rettelse. Den er lenket under referansen. Vi fant ut hva tre av dem gjelder, og de endrer ikke resultatene. Ingen studier var markert som trukket tilbake.</dd></dl>
@@ -582,19 +584,19 @@ function method() {
       <p style="margin-top:20px">Hovedtallet gjelder alle forslag siden ${monthYear(index.from)}, fra både representanter og regjering, og kurven de siste ${index.trend_weeks}. En uke regnes ut først når alle tiltak fram til da er vurdert, og bare når vinduet har minst 30 vurderbare tiltak i 10 forslag. Partier og saksområder trenger ${index.min_group} vurderbare tiltak.</p>
       <h3>Usikkerheten har to deler</h3>
       <p><strong>Hvilke forslag som er med.</strong> Tiltak i samme forslag henger sammen. Vi bruker derfor klynge-bootstrapping: Hele forslag trekkes på nytt med tilbakelegging 2 000 ganger, og indeksen regnes ut hver gang. Intervallet går fra 2,5- til 97,5-persentilen. Vi har nesten alle forslagene, så det gir mest mening hvis de ses som et utvalg av mulige forslag.</p>
-      <p><strong>Feil i vurderingene.</strong> I hver av de 2 000 trekningene simulerer vi også at noen av KI-vurderingene er feil. Feilratene kommer fra en kontroll der KI-en vurderte ${num(sum(rc.missed) + sum(rc.wrong))} tilfeldig trukne tiltak på nytt med minst tre nye søk:</p>
-      <ul><li>${rc.missed.Supports + rc.missed.Mixed + rc.missed.Contradicts} av ${sum(rc.missed)} tiltak med for lite forskning fikk et annet svar: ${rc.missed.Supports} støtte og ${rc.missed.Mixed} blandet.</li>
-      <li>${rc.wrong.step + rc.wrong.lost} av ${sum(rc.wrong)} andre tiltak fikk et annet svar: ${rc.wrong.lost} mistet støtten og ${rc.wrong.step} byttet mellom støtte og blandet.</li>
+      <p><strong>Feil i vurderingene.</strong> I hver av de 2 000 trekningene simulerer vi også at noen av KI-vurderingene er feil. Feilratene kommer fra en kontroll der KI-en vurderte ${num(sum(rc.missed) + sum(rc.wrong))} tilfeldig trukne begrunnelser på nytt med minst tre nye søk, etter at alle de grundige søkene var gjort:</p>
+      <ul><li>${rc.missed.Supports + rc.missed.Mixed + rc.missed.Contradicts} av ${sum(rc.missed)} med for lite forskning fikk et annet svar: ${rc.missed.Supports} støtte og ${rc.missed.Mixed} blandet.</li>
+      <li>${rc.wrong.step + rc.wrong.lost} av ${sum(rc.wrong)} andre fikk et annet svar: ${rc.wrong.lost} mistet støtten og ${rc.wrong.step} byttet mellom støtte og blandet.</li>
       <li>${rc.level.moved} av ${sum(rc.level)} som beholdt poeng, fikk et annet nivå i evidenshierarkiet.</li></ul>
-      <p>Ratene er selv usikre, så de trekkes på nytt hver gang fra en Dirichlet-fordeling. Alle vurderinger i samme trekning deler rater, og tiltak med samme begrunnelse er feil samtidig. Kontrollerte vurderinger holdes fast.</p>
+      <p>Ratene er selv usikre, så de trekkes på nytt hver gang fra en Dirichlet-fordeling. Alle vurderinger i samme trekning deler rater, og tiltak med samme begrunnelse er feil samtidig. Vurderingene i kontrollen holdes fast.</p>
       <p>Regelen ble skrevet før kontrollen og før intervallet ble regnet ut. Intervallet er ikke flyttet for å passe rundt indeksen. For partier og saksområder brukes de samme ratene.</p>
       <h3>Hva simuleringen ikke fanger opp</h3>
-      <ul><li>Den samme KI-modellen gjorde begge vurderingene, og kjente noen av temaene fra før. Den virkelige feilen er derfor trolig større.</li>
+      <ul><li>Den samme KI-modellen gjorde begge vurderingene. Kontrollen kom rett etter de grundige søkene, så modellen kjente igjen mange av tiltakene. Den virkelige feilen er derfor trolig større.</li>
       <li>Vi antar at feil er like vanlige på alle områder og for alle avsendere, og at nyfunnet støtte har samme nivå som støtten vi allerede kjenner. Det er ikke testet.</li>
       <li>Den tar ikke med at et tiltak kan være feilplassert som vurderbart eller ikke vurderbart.</li></ul>
-      <p>Etter kontrollen fikk ${rechecked.length} vurderinger nytt svar. Det gjelder ${num(measuresOf(proposals).filter(m => rechecked.includes(m.assessment)).length)} tiltak, fordi noen deler begrunnelse. De gamle og nye studiene ble da veid sammen. Der kontrollen bare hadde oversett en studie fra første runde, ble svaret stående. Resultater av senere stikkprøver kan erstatte feilratene.</p>
+      <p>Der kontrollen fant noe nytt, ble gamle og nye studier veid sammen, og svaret rettet når det var grunn til det. Der den bare hadde oversett en studie vi allerede kjente, ble svaret stående. Resultater av senere stikkprøver kan erstatte feilratene.</p>
       <h3>Oppdatering og versjoner</h3>
-      <p>Nye forslag hentes og vurderes hver mandag, og så regnes indeksen ut på nytt. Formelen er metodeversjon ${index.version} og ble skrevet før indeksen ble regnet ut, men etter at de første vurderingene var kjent. Versjon 1 gjaldt bare representantforslag fra 2026 og ga 14 av 100. Versjon 2 tok med regjeringens forslag og hele stortingsperioden, og ga 16. Versjon 3 har samme formel, men tar med feil i vurderingene i intervallet. Økningen fra 16 til 17 skyldes vurderingene som ble rettet etter kontrollen, ikke ny politikk. Hver ukes første verdi lagres med versjon og dato. Slik kan endrede vurderinger skilles fra endret politikk.</p></section>
+      <p>Nye forslag hentes og vurderes hver mandag, og så regnes indeksen ut på nytt. Formelen er metodeversjon ${index.version} og ble skrevet før indeksen ble regnet ut, men etter at de første vurderingene var kjent. Versjon 1 gjaldt bare representantforslag fra 2026 og ga 14 av 100. Versjon 2 tok med regjeringens forslag og hele stortingsperioden, og ga 16. Versjon 3 har samme formel, men tar med feil i vurderingene i intervallet. Den ga 17, fordi noen vurderinger ble rettet etter den første kontrollen. Versjon 4 bygger på grundige søk for alle tiltak med for lite forskning og på feilrater målt på nytt etterpå. Da den ble tatt i bruk, gikk indeksen til 23. Disse endringene skyldes bedre søk, ikke ny politikk. Hver ukes første verdi lagres med versjon og dato. Slik kan endrede vurderinger skilles fra endret politikk.</p></section>
     <section class="wrap"><h2>Noen tiltak kan ikke vurderes</h2><p>De teller verken for eller mot forslagsstilleren.</p><dl>${reasons.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></section>
     <section class="wrap"><h2>Reglene er tilpasset flere områder</h2>
       <p>Reglene ble først prøvd på helse. For andre områder gjelder også dette:</p>
@@ -636,7 +638,8 @@ function route(focus) {
   if (focus && view !== "about" && view !== "toppliste" && !(view === "areas" && id)) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
 
-addEventListener("hashchange", () => route(true));
+// Until the data has loaded, the first route() call picks up the address
+addEventListener("hashchange", () => { if (index) route(true); });
 addEventListener("claude:export", e => {
   if (document.getElementById("plist")) e.detail.setRows("#plist", matches.map(p => ({ Title: p.title, Date: p.date, Reference: p.reference, Proposers: isGov(p) ? `Regjeringen, ${p.ministry}` : p.proposers.map(x => `${x.name} (${x.party})`).join(", "), Measures: p.measures.map(m => m.text).join(" | ") })));
 });

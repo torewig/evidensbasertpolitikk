@@ -93,6 +93,7 @@ stopifnot(
   all(recheck$assessment %in% assessments$assessment),
   !anyDuplicated(thorough$assessment),
   all(thorough$assessment %in% assessments$assessment),
+  !anyNA(thorough$old_direction),
   nrow(anti_join(ratings, measures, by = c("publication_id", "measure_no"))) == 0,
   all(ratings$outcome %in% c("assessed", "not ratable")),
   all(ratings$assessment[ratings$outcome == "assessed"] %in% assessments$assessment),
@@ -177,8 +178,9 @@ write_records(people |> transmute(slug, first = first_name, last = last_name, pa
 write_records(tables$proposal_text |> semi_join(cases, by = "publication_id") |>
                 transmute(id = publication_id, text = reasoning) |>
                 bind_rows(bills |> transmute(id = publication_id, text = summary)), "reasoning.json")
-changed <- recheck |> filter(old_direction != final_direction) |> select(assessment, recheck_before = old_direction)
-write_records(assessments |> left_join(changed, by = "assessment") |> left_join(thorough, by = "assessment") |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
+changed <- thorough |> inner_join(assessments |> select(assessment, direction), by = "assessment") |>
+  filter(old_direction != direction) |> select(assessment, recheck_before = old_direction)
+write_records(assessments |> left_join(changed, by = "assessment") |> left_join(thorough |> select(assessment, searches), by = "assessment") |> mutate(dois = map(dois, \(d) if (is.na(d)) list() else as.list(str_split_1(d, " ")))) |>
                 select(id = assessment, direction, strength, basis, dois, before = direction_before,
                        note = hierarchy_note, check = check_note,
                        recheck_before, searches), "assessments.json")
