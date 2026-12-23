@@ -141,7 +141,7 @@ function home(_, view) {
   const opening = term.id ? `<h1>Hvor evidensbasert var politikken i 2021–2025?</h1>
       <p>Her er forslagene fra forrige stortingsperiode, vurdert etter de samme reglene som dagens. Periodene holdes fra hverandre. <a href="#compare">Sammenlign dem</a></p>` : `<h1>Hvor evidensbasert er norsk politikk?</h1>
       <p>Denne nettsiden evaluerer hvor evidensbaserte forslag fra stortingsrepresentanter og regjering er, brutt ned på fagområder og partier.</p>
-      <p>Dataene starter i oktober 2025. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
+      <p>Dataene starter i oktober 2021. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
       <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap ved Universitetet i Oslo, med Claude.</p>`;
   main.innerHTML = `<div class="top"><div class="wrap hero"><div>${opening}
       <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
