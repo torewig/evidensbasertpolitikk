@@ -65,4 +65,4 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 - Bare sittende representanter og statsråder har egne sider. Varamedlemmer står med navn på forslagene.
 - Dokument 8:214 S er datert 2025 i kilden. `build.R` retter årstallet, og siden sier fra om det.
 
-Skrift: Schibsted Grotesk, SIL Open Font License (`web/fonts/OFL.txt`).
+Skrift: Source Serif 4, SIL Open Font License (`web/fonts/OFL.txt`).

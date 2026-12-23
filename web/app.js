@@ -112,7 +112,7 @@ function seatMap() {
   const circles = reps.map((p, i) => {
     const s = seats[i], n = p.proposals.length;
     (angles[p.party] ||= []).push(s.t);
-    const fill = n === 0 ? "var(--brick)" : n < 10 ? `color-mix(in srgb,var(--${p.party}) 45%,var(--bg))` : `var(--${p.party})`;
+    const fill = n === 0 ? "var(--bg)" : n < 10 ? `color-mix(in srgb,var(--${p.party}) 45%,var(--bg))` : `var(--${p.party})`;
     return `<circle class="seat" data-s="${esc(p.slug)}" cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="13.5" fill="${fill}" stroke="var(--${p.party})"/>`;
   }).join("");
   const labels = Object.entries(angles).map(([party, t]) => {
