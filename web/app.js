@@ -28,7 +28,7 @@ const STATE = { decided: "ferdigbehandlet", "in committee": "til behandling i ko
 const MIN_RATED = 10;
 const TOP = 5;
 // Address of the feedback form, for example "https://nettskjema.no/a/123456"
-const FEEDBACK_FORM = "";
+const FEEDBACK_FORM = "https://nettskjema.no/a/685419";
 const main = document.getElementById("main");
 let term, earlierTrend, LEFT_TO_RIGHT, otherPeople, people, proposals, assessments, sources, meta, index, byId, personBySlug, reasoning;
 
