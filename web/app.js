@@ -145,7 +145,8 @@ function home(_, view) {
   main.innerHTML = `<div class="top"><div class="wrap hero"><div>${opening}
       <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
       <p>Indeksen viser hvor sterk støtte forslagene har i forskning. Den er trolig litt for lav, fordi forskning kan være oversett: Et sannsynlig spenn er ${range(index.headline[0])}. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a> eller <a href="#areas">hvert saksområde</a></p>
-      <p><strong>Støtte i forskning</strong> betyr at de fleste relevante studiene som ble funnet, viser at tiltaket bidrar til målet forslaget selv har, og at ingen av de sterkere studiene klart viser det motsatte. Minst én av dem må være et randomisert forsøk, et kvasieksperiment eller en observasjonsstudie med sammenligning. <a href="#method">Les om metoden</a></p>
+      <p><strong>Støtte i forskning</strong> betyr at de fleste relevante studiene som ble funnet, viser at tiltaket bidrar til målet forslaget selv har, og at ingen av de sterkere studiene klart viser det motsatte. Minst én av dem må være et randomisert forsøk, et kvasieksperiment eller en observasjonsstudie med sammenligning.</p>
+      <p>Støtte i forskning betyr ikke at forslaget må henvise til forskningen det har støtte i. Tiltak kan ha støtte i forskning uten at forslagsstillerne vet dette. <a href="#method">Les om metoden</a></p>
       <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak gjennomgått. ` : `Alle ${num(t.all)} tiltak ${term.since} er gjennomgått. `}Vurderingene er gjort av Claude Opus 5.6, en KI-modell.</p>
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a><a href="#government">Se regjeringen</a></p></div>
       <div>${seatMap()}</div></div></div>
