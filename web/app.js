@@ -30,7 +30,7 @@ const TOP = 5;
 // Address of the feedback form, for example "https://nettskjema.no/a/123456"
 const FEEDBACK_FORM = "";
 const main = document.getElementById("main");
-let term, LEFT_TO_RIGHT, otherPeople, people, proposals, assessments, sources, meta, index, byId, personBySlug, reasoning;
+let term, earlierTrend, LEFT_TO_RIGHT, otherPeople, people, proposals, assessments, sources, meta, index, byId, personBySlug, reasoning;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const num = n => n.toLocaleString("nb-NO");
@@ -142,14 +142,14 @@ function home(_, view) {
       <p>Her er forslagene fra forrige stortingsperiode, vurdert etter de samme reglene som dagens. Periodene holdes fra hverandre. <a href="#compare">Sammenlign dem</a></p>` : `<h1>Hvor evidensbasert er norsk politikk?</h1>
       <p>Denne nettsiden evaluerer hvor evidensbaserte forslag fra stortingsrepresentanter og regjering er, brutt ned på fagområder og partier.</p>
       <p>Dataene starter i oktober 2021. Nettsiden er et pilotprosjekt som vil oppdateres og forbedres kontinuerlig.</p>
-      <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap ved Universitetet i Oslo, med Claude.</p>`;
+      <p>Laget av <a href="#about">Tore Wig</a>, professor i statsvitenskap ved Universitetet i Oslo, med Claude Opus 5.6.</p>`;
   main.innerHTML = `<div class="top"><div class="wrap hero"><div>${opening}
       <p class="score"><b>${Math.round(index.headline[0].index)} av 100</b>på evidensindeksen</p>
       <p>Indeksen viser hvor sterk støtte forslagene har i forskning. Den er trolig litt for lav, fordi forskning kan være oversett: Et sannsynlig spenn er ${range(index.headline[0])}. ${num(t.n.Supports)} av ${num(t.rated)} vurderbare tiltak har støtte. <a href="#index">Se utviklingen uke for uke</a> eller <a href="#areas">hvert saksområde</a></p>
-      <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak gjennomgått. ` : `Alle ${num(t.all)} tiltak ${term.since} er gjennomgått. `}Vurderingene er gjort av Claude, en KI-modell.</p>
+      <p>${t.waiting ? `Foreløpig er ${num(t.rated + t.unratable)} av ${num(t.all)} tiltak gjennomgått. ` : `Alle ${num(t.all)} tiltak ${term.since} er gjennomgått. `}Vurderingene er gjort av Claude Opus 5.6, en KI-modell.</p>
       <p class="actions"><a class="button" href="#proposals">Se alle forslag og vurderinger</a><a href="#politicians">Finn en politiker</a><a href="#government">Se regjeringen</a></p></div>
       <div>${seatMap()}</div></div></div>
-    <section class="wrap"><h2>Indeksen gjennom stortingsperioden</h2>${trendChart()}</section>
+    <section class="wrap"><h2>${term.id ? "Indeksen gjennom stortingsperioden" : "Indeksen siden oktober 2021"}</h2>${trendChart(term.id ? index.trend : allTrend())}</section>
     ${topList()}
     <section class="wrap"><div class="two"><div><h2>Hva forskningen sier om tiltakene</h2>${spread(t)}
       <p class="small">${num(t.unratable)} tiltak kan ikke vurderes, fordi de ikke har en virkning som kan testes.${t.waiting ? ` ${num(t.waiting)} tiltak venter.` : ""} <a href="#method">Slik vurderes tiltakene</a></p></div>
@@ -158,10 +158,10 @@ function home(_, view) {
       <p style="margin-top:12px"><a href="#proposals">Alle ${num(proposals.length)} forslag</a></p></section>
     ${term.id ? "" : `<section class="wrap" id="about-site"><h2>Hvem står bak</h2>
       <p>Tore Wig er professor ved Institutt for statsvitenskap ved Universitetet i Oslo. Forskningen handler om demokratisering, væpnet konflikt og politikk i diktaturer, med vekt på kvantitative metoder og årsaksanalyse. Wig fikk Fridtjof Nansens pris for yngre forskere i 2024 og er medforfatter av bøkene «One Road to Riches?» og «The Deep Roots of Modern Democracy». <a href="https://www.sv.uio.no/isv/personer/vit/torewig/">Les mer hos universitetet</a></p>
-      <p>Claude, en KI-modell fra Anthropic, har bygget nettstedet, funnet studiene og skrevet vurderingene.</p></section>`}`;
+      <p>Claude Opus 5.6, en KI-modell fra Anthropic, har bygget nettstedet, funnet studiene og skrevet vurderingene.</p></section>`}`;
   if (view === "about") setTimeout(() => document.getElementById("about-site").scrollIntoView());
   if (view === "toppliste") setTimeout(() => document.getElementById("top-list")?.scrollIntoView());
-  wireTrend();
+  wireTrend(term.id ? index.trend : allTrend());
   const desk = document.getElementById("desk"), svg = main.querySelector(".hall svg");
   const rest = `<b>${num(reps.length)} plasser</b>Pek på en for å se navnet`;
   desk.innerHTML = rest;
@@ -184,39 +184,48 @@ const range = r => `${Math.round(r.low)} til ${Math.round(r.high)}`;
 const samplingRange = r => `${Math.round(r.sampling_low)} til ${Math.round(r.sampling_high)}`;
 // The drawing is narrower on phones, so its text stays readable
 const CHART = { w: 900, h: 300, left: 30, right: 36, top: 14, bottom: 30 };
-function trendScale() {
+// Both terms on one time line. Each has its own line, and the weeks between them have no value
+function allTrend() {
+  const from = index.trend[0].week, between = [], d = new Date(earlierTrend.at(-1).week + "T12:00Z");
+  for (d.setUTCDate(d.getUTCDate() + 7); d.toISOString().slice(0, 10) < from; d.setUTCDate(d.getUTCDate() + 7)) between.push({ week: d.toISOString().slice(0, 10), index: null, between: true });
+  return [...earlierTrend, ...between, ...index.trend];
+}
+function trendScale(rows) {
   CHART.w = innerWidth < 600 ? 380 : 900;
   CHART.h = innerWidth < 600 ? 230 : 300;
-  const max = Math.ceil(Math.max(...index.trend.map(r => r.high ?? 0)) / 10) * 10, last = index.trend.length - 1;
+  const max = Math.ceil(Math.max(...rows.map(r => r.high ?? 0)) / 10) * 10, last = rows.length - 1;
   return { max, x: i => CHART.left + (CHART.w - CHART.left - CHART.right) * i / Math.max(1, last), y: v => CHART.h - CHART.bottom - (CHART.h - CHART.top - CHART.bottom) * v / max };
 }
 const hasIndex = r => r.index != null;
 // Weeks without enough proposals leave a gap in the line
-function trendChart() {
-  const rows = index.trend, { max, x, y } = trendScale(), runs = [];
+function trendChart(rows = index.trend) {
+  const { max, x, y } = trendScale(rows), runs = [], turn = rows.findIndex(r => r.between);
   rows.forEach((r, i) => { if (hasIndex(r)) (i && hasIndex(rows[i - 1]) ? runs.at(-1) : (runs.push([]), runs.at(-1))).push(i); });
   const pt = (i, k) => `${x(i).toFixed(1)},${y(rows[i][k]).toFixed(1)}`;
   const ticks = [...Array(max / 10 + 1)].map((_, i) => i * 10);
   const long = rows.length > 60;
-  const months = rows.map((r, i) => [r.week, i]).filter(([w], i) => (i === 0 ? +w.slice(8) < 20 : w.slice(5, 7) !== rows[i - 1].week.slice(5, 7)) && (!long || /-0[17]-/.test(w)));
+  const months = rows.map((r, i) => [r.week, i]).filter(([w], i) => (i === 0 ? +w.slice(8) < 20 : w.slice(5, 7) !== rows[i - 1].week.slice(5, 7)) && (!long || (turn > 0 ? /-01-/ : /-0[17]-/).test(w)));
   const end = rows.length - 1, last = rows[end];
   const gap = rows.findIndex((r, i) => i && !hasIndex(r)), gapEnd = gap < 0 ? -1 : rows.findIndex((r, i) => i > gap && hasIndex(r));
-  return `<div class="trend"><svg id="trend" viewBox="0 0 ${CHART.w} ${CHART.h}" role="img" aria-label="Evidensindeksen for de siste ${index.trend_weeks} ukene, regnet ut hver uke. Tallene står i tabellen på indekssiden.">
+  return `<div class="trend"><svg id="trend" viewBox="0 0 ${CHART.w} ${CHART.h}" role="img" aria-label="Evidensindeksen ${turn > 0 ? "siden oktober 2021 " : ""}for de siste ${index.trend_weeks} ukene, regnet ut hver uke. Tallene står i tabellen på indekssiden.">
     ${ticks.map(t => `<line class="grid" x1="${CHART.left}" x2="${CHART.w - CHART.right}" y1="${y(t)}" y2="${y(t)}"/><text x="${CHART.left - 8}" y="${y(t) + 5}" text-anchor="end">${t}</text>`).join("")}
     ${months.map(([w, i]) => `<text x="${x(i)}" y="${CHART.h - 6}" text-anchor="middle">${new Date(w + "T12:00").toLocaleDateString("nb-NO", { month: "short" }).replace(".", "")}${long ? ` ${w.slice(2, 4)}` : ""}</text>`).join("")}
     ${runs.map(r => `${["", "sampling_"].map(k => `<polygon class="band" points="${r.map(i => pt(i, k + "high")).concat([...r].reverse().map(i => pt(i, k + "low"))).join(" ")}"/>`).join("")}<polyline class="line" points="${r.map(i => pt(i, "index")).join(" ")}"/>`).join("")}
     ${gapEnd > 0 && x(gapEnd) - x(gap) > 60 ? `<text x="${(x(gap) + x(gapEnd - 1)) / 2}" y="${y(max / 2)}" text-anchor="middle"><tspan x="${(x(gap) + x(gapEnd - 1)) / 2}">For få</tspan><tspan x="${(x(gap) + x(gapEnd - 1)) / 2}" dy="1.2em">forslag</tspan></text>` : ""}
     ${hasIndex(last) ? `<circle class="mark" cx="${x(end)}" cy="${y(last.index)}" r="5"/><text x="${x(end) + 10}" y="${y(last.index) + 5}" style="fill:var(--ink);font-weight:700">${Math.round(last.index)}</text>` : ""}
+    ${turn > 0 ? `<line class="turn" x1="${x(turn)}" x2="${x(turn)}" y1="${CHART.top}" y2="${CHART.h - CHART.bottom}"/><text x="${x(turn) - 6}" y="${CHART.top + 10}" text-anchor="end">2021–2025</text><text x="${x(turn) + 6}" y="${CHART.top + 10}">Nå</text>` : ""}
     <g id="cross" visibility="hidden"><line class="cross" y1="${CHART.top}" y2="${CHART.h - CHART.bottom}"/><circle class="mark" r="5"/></g></svg>
     <output id="trend-text"></output>
-    <p class="small soft">Hvert punkt gjelder forslag fra de ${index.trend_weeks} ukene før, mens hovedtallet gjelder hele perioden ${term.since}. Aksen stopper på ${max}, men skalaen går til 100. Sakene skifter gjennom året, så små utslag betyr ikke at politikken har endret seg.${long && gap > 0 ? " Linjen brytes der det var for få forslag." : ""}</p>
+    <p class="small soft">Hvert punkt gjelder forslag fra de ${index.trend_weeks} ukene før, mens hovedtallet gjelder ${turn > 0 ? "bare perioden" : "hele perioden"} ${term.since}. Aksen stopper på ${max}, men skalaen går til 100. Sakene skifter gjennom året, så små utslag betyr ikke at politikken har endret seg.${long && gap > 0 ? " Linjen brytes der det var for få forslag." : ""}</p>${turn > 0 ? `
+    <p class="small soft"><strong>To stortingsperioder:</strong> Dataene starter i oktober 2021, og første punkt kommer etter ${index.trend_weeks} uker. Periodene er vurdert og kontrollert hver for seg. Kontrollen fant mer oversett forskning for 2021–2025, så usikkerheten er ikke den samme. <a href="#compare">Sammenlign periodene</a></p>` : ""}
     <p class="small soft"><strong>Usikkerheten:</strong> Det smale feltet rundt linjen er et 95 % konfidensintervall fra klynge-bootstrapping. Hele forslag, med alle tiltakene sine, trekkes på nytt 2&nbsp;000 ganger. Det brede feltet legger til en simulering av at KI-en kan ha oversett forskning eller vurdert feil. Det strekker seg mest oppover, fordi nye søk oftest fant mer støtte. <a href="#index-method">Slik er det regnet ut</a></p></div>`;
 }
-function wireTrend() {
+function wireTrend(rows = index.trend) {
   const svg = document.getElementById("trend"), out = document.getElementById("trend-text"), cross = document.getElementById("cross");
-  const { x, y } = trendScale(), rows = index.trend;
+  const { x, y } = trendScale(rows);
   const say = i => {
     const r = rows[i];
+    if (r.between) { out.innerHTML = `<strong>Ingen verdi</strong> i uken fram til ${day(r.week)}. En ny stortingsperiode begynte i oktober 2025, og kurven starter på nytt etter ${index.trend_weeks} uker.`; return; }
     out.innerHTML = `<strong>${hasIndex(r) ? `${Math.round(r.index)} av 100` : "Ingen verdi"}</strong> i uken fram til ${day(r.week)}. ${hasIndex(r) ? `95&nbsp;% intervall: ${samplingRange(r)}, med mulige feil i vurderingene ${range(r)}. ` : ""}${plural(r.measures, "vurderbart tiltak", "vurderbare tiltak")} fra ${plural(r.proposals, "forslag")}.`;
   };
   const rest = () => { cross.setAttribute("visibility", "hidden"); say(term.id ? rows.findLastIndex(hasIndex) : rows.length - 1); };
@@ -289,7 +298,7 @@ function indexPage() {
     <section class="wrap"><h2>Representantene og regjeringen</h2>${rangeList(senders)}<p>De to gruppene foreslår ulike typer tiltak, og regjeringen har få som kan vurderes. Forskjellen sier derfor lite om hvem som er mest evidensbasert.</p></section>
     <section class="wrap"><h2>Etter saksområde</h2>${rangeList(areaRows())}<p><a href="#areas">Se hva som ligger bak tallene for hvert saksområde</a></p></section>
     <section class="wrap"><h2>Etter parti</h2><p>Gjelder bare representantenes egne forslag. Bruk ikke tallene til å rangere partier. Intervallene er brede, og partiene foreslår tiltak på ulike områder. Et tiltak fra flere partier teller hos alle.</p>${rangeList(parties)}</section>
-    <section class="wrap"><h2>Hva indeksen ikke måler</h2><p>Den gjelder forslag, ikke vedtatt politikk. Statsbudsjettet og endringer i det er ikke med. Den sier heller ikke om målene er gode. Vurderingene bak er gjort av en KI-modell.</p></section>`;
+    <section class="wrap"><h2>Hva indeksen ikke måler</h2><p>Den gjelder forslag, ikke vedtatt politikk. Statsbudsjettet og endringer i det er ikke med. Den sier heller ikke om målene er gode. Vurderingene bak er gjort av Claude Opus 5.6, en KI-modell.</p></section>`;
   wireTrend();
 }
 
@@ -443,7 +452,7 @@ function person(slug) {
     <section class="wrap"><div class="two">
       <div class="panel"><h2>${minister ? "Forslag fra departementet" : "Egne forslag"}</h2>${own}</div>
       <div class="panel"><h2>Partiet: ${esc(PARTY[p.party] || p.party)}</h2>${scorePanel(ofParty(p.party))}</div></div>
-      <p class="small soft" style="margin-top:14px">Vurdert av en KI-modell. Scoren sier noe om tiltakene, ikke om personen er ærlig eller dyktig.</p></section>
+      <p class="small soft" style="margin-top:14px">Vurdert av Claude Opus 5.6, en KI-modell. Scoren sier noe om tiltakene, ikke om personen er ærlig eller dyktig.</p></section>
     ${measureTable(list)}
     ${list.length ? `<section class="wrap"><div class="two"><div><h2>${plural(list.length, "forslag")}, ${plural(countMeasures(list), "tiltak")}</h2><ul class="list">${list.map(proposalItem).join("")}</ul></div>
       <div><h2>Komiteene som fikk dem</h2>${bars(committeeRows(list))}</div></div></section>` : ""}`;
@@ -503,7 +512,7 @@ function government() {
     <section class="wrap"><div class="two"><div class="panel"><h2>Regjeringens score</h2>${scorePanel(list)}</div>
       <div class="panel"><h2>På evidensindeksen</h2>${hasIndex(r) ? `<p class="score"><b>${Math.round(r.index)} av 100</b></p><p class="small">95 % usikkerhetsintervall fra ${range(r)}, medregnet mulige feil i vurderingene. <a href="#index">Om indeksen</a></p>` : "<p>For få vurderbare tiltak.</p>"}
       <p class="small">Mange proposisjoner endrer regler, ansvar eller saksgang, eller innfører avtaler og EØS-regler. Slike tiltak kan ofte ikke vurderes.</p></div></div>
-      <p class="small soft" style="margin-top:14px">Vurdert av en KI-modell. Modellen visste at forslagene kom fra regjeringen.</p></section>
+      <p class="small soft" style="margin-top:14px">Vurdert av Claude Opus 5.6, en KI-modell. Modellen visste at forslagene kom fra regjeringen.</p></section>
     ${measureTable(list)}
     <section class="wrap"><h2>Etter departement</h2><p>Tallet er tiltak med støtte i forskning, av tiltakene som kan vurderes.</p><ul class="list people">${Object.entries(ministries).sort((a, b) => a[0].localeCompare(b[0], "nb")).map(ministryRow).join("")}</ul></section>
     <section class="wrap"><h2>${term.id ? "Siste forslag i perioden" : "Nyeste forslag"}</h2><ul class="list">${list.slice(0, 10).map(proposalItem).join("")}</ul><p style="margin-top:14px"><a id="all-gov" href="#proposals">Alle ${plural(list.length, "forslag")} fra regjeringen</a></p></section>`;
@@ -518,7 +527,7 @@ function proposal(id) {
   main.innerHTML = `<div class="top"><div class="wrap"><h1 style="font-size:clamp(26px,3.6vw,38px)">${esc(p.title)}</h1>
       <p>Fra ${isGov(p) ? `<a href="#government">regjeringen</a>${p.ministry ? ` ved ${esc(p.ministry)}` : ""}` : [...new Set(p.proposers.map(x => x.party))].map(x => dot(x) + esc(x)).join(", ")}. ${esc(p.reference)}, ${day(p.date)}${p.date_fixed ? " (dokumentet oppgir feil år)" : ""}.${STATE[p.state] ? ` Status: ${STATE[p.state]}.` : ""}</p>
       <p><a href="https://www.stortinget.no/no/Saker-og-publikasjoner/Saker/Sak/?p=${encodeURIComponent(p.case)}">Les saken hos Stortinget</a>${p.link ? `, eller <a href="${esc(p.link)}">hele proposisjonen hos regjeringen</a>` : ""}</p></div></div>
-    <section class="wrap"><h2>${p.measures.some(m => m.status !== "waiting") ? `Vurdering av ${plural(p.measures.length, "tiltak")}` : plural(p.measures.length, "tiltak")}</h2>${outcome(p)}${p.measures.some(isRated) ? `<p class="small soft">Vurdert av en KI-modell ut fra sammendrag av studier.</p>` : ""}${isGov(p) ? `<p class="small soft">Tiltakene er skrevet av KI-modellen ut fra sammendrag av proposisjonen, med høyst fem per forslag. De er ikke sitater.</p>` : ""}<ol class="measures">${[...requests, ...legal].map(m => `<li><span class="no">${m.no}</span><div>
+    <section class="wrap"><h2>${p.measures.some(m => m.status !== "waiting") ? `Vurdering av ${plural(p.measures.length, "tiltak")}` : plural(p.measures.length, "tiltak")}</h2>${outcome(p)}${p.measures.some(isRated) ? `<p class="small soft">Vurdert av Claude Opus 5.6, en KI-modell, ut fra sammendrag av studier.</p>` : ""}${isGov(p) ? `<p class="small soft">Tiltakene er skrevet av KI-modellen ut fra sammendrag av proposisjonen, med høyst fem per forslag. De er ikke sitater.</p>` : ""}<ol class="measures">${[...requests, ...legal].map(m => `<li><span class="no">${m.no}</span><div>
       ${m.kind === "request" ? `<p>${esc(m.text)}</p>` : `<details><summary>Forslag til lovtekst</summary><p>${esc(m.text)}</p></details>`}
       ${verdict(m)}${m.status === "waiting" ? "" : reportLink(p, m)}</div></li>`).join("")}</ol></section>
     ${isGov(p) ? govSender(p) : repSenders(p)}
@@ -594,8 +603,8 @@ function method() {
   }
   const progress = Object.entries(byCommittee).sort((a, b) => b[1].all - a[1].all);
   main.innerHTML = `<div class="top"><div class="wrap"><h1>Slik vurderes tiltakene</h1><p>Nettstedet ser på om forskning støtter at et tiltak når målet det er ment for. Den sjekker ikke fakta, bedømmer ikke ærlighet og tar ikke stilling til selve målene.</p></div></div>
-    <section class="wrap"><h2>En KI-modell har gjort vurderingene</h2>
-      <p>Claude, en språkmodell fra Anthropic, har vurdert alle tiltakene. Bruk dem som et første utkast, ikke som en dom over en politiker eller et parti.</p>
+    <section class="wrap"><h2>Claude Opus 5.6 har gjort vurderingene</h2>
+      <p>Claude Opus 5.6, en språkmodell fra Anthropic, har vurdert alle tiltakene. Bruk dem som et første utkast, ikke som en dom over en politiker eller et parti.</p>
       <p>Modellen søkte i forskningsdatabasen OpenAlex og på nettet, og leste sammendrag av studiene, ikke hele artikler. Relevante studier kan mangle, særlig norske rapporter som ikke ligger i slike databaser. «For lite forskning» er derfor det mest usikre svaret. Under står det <a href="#thoroughness">hvor grundig søkene har vært</a>.</p>
       <p>Navn og partier var fjernet fra representantforslagene under vurderingen. Modellen kan likevel ha kjent igjen noen av forslagene, og hadde sett enkelte av dem med navn tidligere.</p></section>
     <section class="wrap" id="thoroughness"><h2>Hvor grundig er tiltakene undersøkt?</h2>
@@ -682,14 +691,14 @@ function method() {
 const reportLink = (p, m) => `<p class="small report"><a href="${FEEDBACK_FORM ? esc(`${FEEDBACK_FORM}?CBtiltak=${encodeURIComponent(`${p.reference}, tiltak ${m.no} (${p.id})`)}`) : "#feedback"}">Meld feil i denne vurderingen</a></p>`;
 function feedback() {
   main.innerHTML = `<div class="top"><div class="wrap"><h1>Tilbakemelding</h1>
-      <p>Har du funnet en feil, eller har du et forslag til hvordan nettsiden kan bli bedre? Skriv en kommentar, så går Claude gjennom den.</p>
+      <p>Har du funnet en feil, eller har du et forslag til hvordan nettsiden kan bli bedre? Skriv en kommentar, så går Claude, en KI-modell, gjennom den.</p>
       ${FEEDBACK_FORM ? `<p class="actions"><a class="button" href="${esc(FEEDBACK_FORM)}">Skriv en kommentar</a></p>` : `<p><strong>Skjemaet åpner snart.</strong> Foreløpig kan siden ikke ta imot kommentarer.</p>`}</div></div>
     <section class="wrap"><h2>Hva du kan skrive om</h2>
       <dl><dt>Feil i en vurdering</dt><dd>For eksempel en studie som mangler, er misforstått eller er plassert på feil nivå. Lenk gjerne til studien. Bruker du lenken «Meld feil i denne vurderingen» under et tiltak, er tiltaket fylt inn.</dd>
       <dt>Forslag til forbedring</dt><dd>For eksempel noe som er uklart, mangler eller burde vært gjort på en annen måte.</dd></dl></section>
     <section class="wrap"><h2>Hva som skjer med kommentaren</h2>
       <dl><dt>Den er ikke offentlig</dt><dd>Kommentarene legges ikke ut. De leses av Tore Wig og av Claude, en KI-modell fra Anthropic. Du trenger ikke oppgi navn. Ikke skriv personlige opplysninger.</dd>
-      <dt>Claude vurderer den</dt><dd>KI-modellen slår opp studiene du viser til og prøver påstanden mot de <a href="#method">samme reglene</a> som vurderingene.</dd>
+      <dt>Claude vurderer den</dt><dd>Den slår opp studiene du viser til og prøver påstanden mot de <a href="#method">samme reglene</a> som vurderingene.</dd>
       <dt>Et menneske bestemmer</dt><dd>Claude gir en anbefaling til Tore Wig, som avgjør om noe skal endres. En kommentar endrer aldri en vurdering av seg selv.</dd></dl></section>`;
 }
 
@@ -740,6 +749,7 @@ addEventListener("claude:export", e => {
 async function load(wanted) {
   const other = TERMS.find(t => t !== wanted);
   const [data, others] = await Promise.all([Promise.all(["people", "proposals", "assessments", "sources", "meta", "index"].map(n => get(n, wanted.id))), get("people", other.id)]);
+  earlierTrend ||= (await get("index", "2021-2025")).trend;
   term = wanted;
   [people, proposals, assessments, sources, meta, index] = data;
   otherPeople = new Set(others.map(p => p.slug));

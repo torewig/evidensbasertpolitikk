@@ -38,7 +38,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 | `tools/` | lister tiltak som venter, uten navn og partier, og slår opp referanser |
 | `web/` | side, stil og skript, kopieres til `site/` |
 | `ratings/ai-ratings.csv` | ett svar per tiltak: vurdert eller ikke, mål, vurdering, overførbarhet |
-| `ratings/government-measures.csv` | tiltakene i regjeringens forslag, skrevet av Claude ut fra sammendragene |
+| `ratings/government-measures.csv` | tiltakene i regjeringens forslag, skrevet av Claude Opus 5.6 ut fra sammendragene |
 | `ratings/ai-assessments.csv` | retning, styrke, begrunnelse og kilder for hver vurdering |
 | `ratings/sources.csv` | kildene med full referanse, fagfelt (`field`), hvor de er kontrollert (`verified_in`) og nivå i evidenshierarkiet (1 randomisert, 2 kvasieksperiment, 3 observasjon, 4 beskrivende, 0 uklart) |
 | `ratings/index-history.csv` | indeksen slik den først ble regnet ut for hver uke og metodeversjon. `afterwards` er `TRUE` for uker som ble regnet ut i ettertid |
@@ -51,7 +51,7 @@ Skriptet gir feilkode hvis en tekst ikke kunne hentes eller byggingen feilet.
 
 ## Vurderingene
 
-- Claude, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier.
+- Claude Opus 5.6, en KI-modell, har vurdert alle 1634 tiltak siden oktober 2025, 1494 fra representantforslag og 140 fra regjeringens forslag, ut fra sammendrag av studier.
 - Flere tiltak kan dele én vurdering. Endres en rad i `ai-assessments.csv`, endres alle tiltak som bruker den.
 - En vurdering med retning må ha minst én kilde på nivå 1 til 3. `build.R` stopper hvis den mangler. `direction_before` viser svaret før evidenshierarkiet ble tatt i bruk 23.12.2026.
 - Alle 444 referanser ble kontrollert 23.12.2026, 442 mot Crossref eller OpenAlex og en rapport og et arbeidsnotat hos oppdragsgiveren og utgiveren. `check` viser hvilke som ble rettet, `correction` peker til publiserte rettelser, og `check_note` i `ai-assessments.csv` viser hvilke vurderinger som ble endret.
